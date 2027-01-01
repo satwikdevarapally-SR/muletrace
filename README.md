@@ -3,6 +3,8 @@ A team of AI agents that turns one bank fraud complaint into an evidence report:
 
 Built for a hackathon by team Lanterns. It uses synthetic data only. It is not a bank product.
 
+**Online demo:** https://muletrace-dun.vercel.app (demo bank with saved Claude answers, and test results)
+
 ## Run it
 Python 3.12 or newer. On a Mac, LightGBM also needs `brew install libomp`.
 
@@ -20,8 +22,15 @@ Retrain the model: `.venv/bin/python -c "from muletrace import score; print(scor
 Measure everything: `.venv/bin/python -m muletrace.evaluate`
 Tests: `.venv/bin/pytest`
 
-## Live Claude
-"Think with Claude" is off by default, and everything works without it. To use it:
+## The screen
+Choose a complaint and press Investigate. The team board shows which agent is working and the model behind it. Click an agent, account or payment to inspect it. Use the left and right arrow keys to move between steps, and the space bar to play or pause.
+
+## How the agents think
+- **Recorded** (the default): real answers from Claude Opus 5.6, saved in `models/claude_answers.json` and replayed only for exactly the same question. Save them again with `.venv/bin/python -m muletrace.record`.
+- **Rules**: no AI. Each agent follows its written rule.
+- **Live Claude**: asks Claude now. Code checks the answer in every mode.
+
+To use live Claude:
 - `ant auth login   # or set ANTHROPIC_API_KEY`, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart, then start with `MULETRACE_BRAIN=api bash run.sh`
 - or, on a computer already signed in to Claude Code, `MULETRACE_BRAIN=login bash run.sh` (the default)
 
@@ -30,12 +39,17 @@ Tests: `.venv/bin/pytest`
 | --- | --- |
 | `muletrace/money.py` | The money rule: how much stolen money is in each account |
 | `muletrace/agents.py` | Supervisor, five agents, claim checker, human decision |
-| `muletrace/brain.py` | Asks Claude, or uses rules when offline |
+| `muletrace/brain.py` | Asks Claude, replays its saved answers, or leaves the agent to its rule |
+| `muletrace/record.py` | Saves Claude's answers for the demo cases |
 | `muletrace/score.py` | LightGBM model and SHAP reasons |
 | `muletrace/banks.py` | Demo bank and IBM bank |
 | `muletrace/ibm.py` | Loads IBM's data and labelled patterns |
 | `muletrace/evaluate.py` | Measures the results |
-| `muletrace/api.py`, `ui.py` | Backend and screen |
+| `muletrace/api.py` | Backend |
+| `web/` | The screen: plain HTML, CSS and JavaScript |
+
+## Deploy
+`Dockerfile.vercel` runs the backend and the screen in one container on Vercel. Deploy with `npx vercel@latest deploy --prod`. The online copy has no IBM data and no live Claude. An open case is described fully by its address, so any copy of the server can show it again.
 
 ## Limits
 - All data is synthetic. Results on real accounts are unknown.
