@@ -87,6 +87,8 @@ def payments():
 
 @app.post("/cases")
 def add_case(c: NewCase):
+    if PUBLIC:                                          # the online list is shared, so visitors must not write into it
+        raise HTTPException(403, "The online demo does not take new complaints.")
     if not c.transactions or any(i not in bank("demo").by_id for i in c.transactions):
         raise HTTPException(404, "That payment is not in the demo bank.")
     return {"id": bank("demo").add_complaint(c.transactions, c.story)}
