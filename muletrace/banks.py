@@ -16,7 +16,7 @@ FAR_HOPS, SMALL_USD = 3, 5000   # chosen on the 1-6 September cases only
 
 
 def t(text):
-    return datetime.strptime("2027-01-02 " + text, "%Y-%m-%d %H:%M") if len(text) == 5 else datetime.strptime(text, "%Y-%m-%d %H:%M")
+    return datetime.strptime("2027-01-01 " + text, "%Y-%m-%d %H:%M") if len(text) == 5 else datetime.strptime(text, "%Y-%m-%d %H:%M")
 
 
 PEOPLE = {
@@ -35,6 +35,26 @@ PEOPLE = {
     "50090733": ("Blue Byte Computers", "Current", "2022-05-17", 120000, "PH-33", {"business": "Laptop seller, GST registered"}),
     "50070055": ("Metro IT Distributors", "Current", "2011-02-14", 900000, "PH-55", {"business": "Computer wholesaler"}),
     "40000001": ("Zenith Foods (employer)", "Current", "2009-01-01", 5000000, "PH-90", {}),
+    # Case 4: an alert about a circle of accounts
+    "50100281": ("Harish Gowda", "Savings", "2014-02-14", 88000, "PH-05", {}),
+    "50100282": ("Nisha Paul", "Savings", "2016-09-21", 61000, "PH-06", {}),
+    "50100283": ("Imran Sheikh", "Savings", "2019-05-30", 73000, "PH-07", {}),
+    "50102011": ("Arjun Pillai", "Savings", "2026-11-30", 1200, "PH-71", {}),
+    "50102047": ("Zen Traders", "Current", "2026-12-05", 5000, "PH-72", {}),
+    "50102063": ("Kiran Bhatt", "Savings", "2026-12-07", 300, "PH-71", {}),
+    # Case 5: a fake investment app
+    "50100294": ("Lata Deshmukh", "Savings", "2009-07-08", 412000, "PH-08", {}),
+    "50102105": ("Manoj Yadav", "Savings", "2026-11-11", 700, "PH-81", {}),
+    "50102118": ("Pooja Saini", "Savings", "2026-12-01", 0, "PH-82", {}),
+    "50102126": ("Tarun Gill", "Savings", "2026-12-18", 2500, "PH-83", {}),
+    "50090861": ("Surya Travels", "Current", "2018-10-03", 93000, "PH-35", {"business": "Travel agency, GST registered"}),
+    "50102139": ("Ajay Rana", "Savings", "2026-12-09", 400, "PH-82", {}),
+    # Not reported yet: these can be registered on the screen
+    "50100306": ("Sneha Kulkarni", "Savings", "2013-03-19", 156000, "PH-09", {}),
+    "50102204": ("Gopal Das", "Savings", "2026-12-02", 600, "PH-91", {}),
+    "50102217": ("Ritu Malik", "Savings", "2026-12-10", 1000, "PH-91", {}),
+    "50100318": ("Joseph Mathew", "Savings", "2011-11-25", 67000, "PH-10", {}),
+    "50100331": ("Divya Rao", "Savings", "2015-08-17", 54000, "PH-11", {}),
 }
 CUSTOMERS = [f"600000{n:02d}" for n in range(1, 31)]
 
@@ -43,15 +63,26 @@ DOCS = [
      "text": "Shop bill for one phone, ₹30,000, paid by this exact transfer. Buyer's phone number and ID are on the bill."},
     {"id": "DOC-2", "account": "50090733", "tx": "T301", "kind": "bill",
      "text": "Laptop invoice for ₹45,000 in the complainant's own name, with a signed delivery slip from the same evening."},
+    {"id": "DOC-3", "account": "50090861", "tx": "T626", "kind": "bill",
+     "text": "Ticket invoice for ₹20,000, paid by this exact transfer. The passenger's name and ID are on the ticket."},
 ]
 
+TYPES = {"fraud": "Fraud complaint", "alert": "AML alert", "referral": "Referral"}
+SOURCES = {"customer": "Customer", "branch": "Branch", "cyber": "Cyber cell", "monitoring": "Monitoring"}
+REASONS = {"app_fraud": "Tricked into paying", "unauthorised": "Unauthorised payment", "takeover": "Account takeover",
+           "mule": "Suspected mule transfer", "other": "Disputed payment"}
+
 COMPLAINTS = [
-    {"id": "CASE-1", "title": "One lakh lost to a fake KYC call", "victims": ["T101"], "at": "14:30",
+    {"id": "CASE-1", "type": "fraud", "source": "customer", "reason": "app_fraud", "title": "One lakh lost to a fake KYC call", "victims": ["T101"], "at": "14:30",
      "story": "A caller said the victim's KYC had expired and got the victim to approve a ₹1,00,000 transfer."},
-    {"id": "CASE-2", "title": "Two victims, one account", "victims": ["T201", "T202"], "at": "16:10",
+    {"id": "CASE-2", "type": "fraud", "source": "cyber", "reason": "app_fraud", "title": "Two victims, one account", "victims": ["T201", "T202"], "at": "16:10",
      "story": "Two people paid the same account for a fake part-time job. One lost ₹60,000 and the other ₹30,000."},
-    {"id": "CASE-3", "title": "A buyer says a laptop seller cheated them", "victims": ["T301"], "at": "18:45",
+    {"id": "CASE-3", "type": "fraud", "source": "branch", "reason": "other", "title": "A buyer says a laptop seller cheated them", "victims": ["T301"], "at": "18:45",
      "story": "The customer reported a ₹45,000 payment to a laptop seller as fraud."},
+    {"id": "CASE-4", "type": "alert", "source": "monitoring", "reason": "mule", "title": "Three payments just under ₹50,000", "victims": ["T601", "T602", "T603"], "at": "12:20",
+     "story": "Monitoring flagged a new account that received three payments of ₹49,000 in twelve minutes and sent the money on."},
+    {"id": "CASE-5", "type": "referral", "source": "cyber", "reason": "app_fraud", "title": "Savings lost to a fake investment app", "victims": ["T621"], "at": "13:15",
+     "story": "The cyber cell passed on a complaint. The victim paid ₹2,50,000 into an app that promised double returns."},
 ]
 
 
@@ -74,6 +105,28 @@ def _ledger():
         ("T202", "15:12", "50100245", "50101601", 30000, "UPI"),
         ("T203", "15:31", "50101601", "50101644", 30000, "IMPS"),
         ("T204", "15:50", "50101644", "50080120", 12000, "UPI"),
+        # Case 4: three payments just under ₹50,000, and money that comes back to where it started
+        ("T601", "10:02", "50100281", "50102011", 49000, "UPI"),
+        ("T602", "10:07", "50100282", "50102011", 49000, "UPI"),
+        ("T603", "10:14", "50100283", "50102011", 49000, "UPI"),
+        ("T604", "10:31", "50102011", "50102047", 140000, "IMPS"),
+        ("T605", "10:52", "50102047", "50102063", 90000, "IMPS"),
+        ("T606", "11:15", "50102063", "50102011", 50000, "IMPS"),
+        # Case 5: a fake investment app, with one honest travel agency on the way
+        ("T621", "11:20", "50100294", "50102105", 250000, "RTGS"),
+        ("T622", "11:26", "50102105", "50102118", 110000, "IMPS"),
+        ("T623", "11:29", "50102105", "50102126", 80000, "IMPS"),
+        ("T624", "11:48", "50102118", "50102139", 95000, "IMPS"),
+        ("T625", "12:05", "50102105", "CASH:ATM-SEC-0092", 40000, "ATM"),
+        ("T626", "12:12", "50102105", "50090861", 20000, "UPI"),
+        ("T096", "2026-12-14 11:00", "60000027", "50090861", 2400, "UPI"),
+        ("T097", "2026-12-22 16:30", "60000028", "50090861", 3100, "UPI"),
+        # Not reported yet: a stolen phone, and an honest payment to a friend
+        ("T701", "09:05", "50100306", "50102204", 75000, "UPI"),
+        ("T702", "09:07", "50100306", "50102204", 45000, "UPI"),
+        ("T703", "09:16", "50102204", "50102217", 100000, "IMPS"),
+        ("T704", "09:40", "50102217", "CASH:ATM-HYD-0233", 20000, "ATM"),
+        ("T711", "08:30", "50100318", "50100331", 18000, "UPI"),
         # Case 3: a genuine sale
         ("T301", "17:20", "50100267", "50090733", 45000, "UPI"),
         ("T302", "17:45", "50090733", "50070055", 40000, "NEFT"),
@@ -97,24 +150,27 @@ class DemoBank:
     def __init__(self):
         self.ledger = _ledger()
         self.by_id = {x.id: x for x in self.ledger}
-        self.added = []
-
-    def add_complaint(self, tx_ids, story):
-        """A new complaint about any payment in the ledger. Used when a judge wants to pick one."""
-        txs = [self.by_id[i] for i in tx_ids]
-        now = max(max(x.time for x in txs) + timedelta(hours=2), t("18:45"))
-        c = {"id": f"NEW-{len(self.added) + 1}", "title": "New complaint", "victims": list(tx_ids), "at": now.strftime("%Y-%m-%d %H:%M"), "story": story}
-        self.added.append(c)
-        return c["id"]
 
     def complaints(self):
         out = []
-        for c in COMPLAINTS + self.added:
+        for c in COMPLAINTS:
             txs = [self.by_id[i] for i in c["victims"]]
-            out.append({**c, "bank": "demo", "loss": sum(x.amount for x in txs), "first": min(x.time for x in txs), "now": t(c["at"])})
+            out.append({**c, "bank": "demo", "count": len(txs), "loss": sum(x.amount for x in txs), "first": min(x.time for x in txs), "now": t(c["at"])})
         return out
 
+    def registered(self, cid, tx_ids, received, reason="other"):
+        """A complaint registered on the screen. The bank keeps no copy: the case travels in the run's address."""
+        if any(i not in self.by_id for i in tx_ids):
+            raise ValueError("That payment is not in the demo bank.")
+        txs = [self.by_id[i] for i in tx_ids]
+        if max(x.time for x in txs) > received:
+            raise ValueError("The complaint cannot be received before the payment was made.")
+        return {"id": cid, "bank": "demo", "title": REASONS[reason], "story": "Registered on the screen.", "victims": list(tx_ids), "count": len(tx_ids),
+                "loss": sum(x.amount for x in txs), "first": min(x.time for x in txs), "now": received, "victim_txs": txs}
+
     def case(self, cid):
+        if isinstance(cid, dict):
+            return cid
         c = next(c for c in self.complaints() if c["id"] == cid)
         return {**c, "victim_txs": [self.by_id[i] for i in c["victims"]]}
 
@@ -193,7 +249,7 @@ class IbmBank:
         return self._cases
 
     def _view(self, c):
-        return {"id": c["id"], "bank": "ibm", "title": f"{len(c['victims'])} reported payment{'s' if len(c['victims']) > 1 else ''}, route unknown",
+        return {"id": c["id"], "bank": "ibm", "type": "alert", "source": "monitoring", "reason": "mule", "count": len(c["victims"]), "title": f"{len(c['victims'])} reported payment{'s' if len(c['victims']) > 1 else ''}, route unknown",
                 "story": "A case from IBM's labelled data. The agents are not told which accounts are laundering.",
                 "loss": sum(x.amount for x in c["victims"]), "first": c["start"], "now": c["end"],
                 "victims": [x.id for x in c["victims"]], "victim_txs": c["victims"]}

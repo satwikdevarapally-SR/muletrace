@@ -1,10 +1,12 @@
 """Backend. The screen (the web folder) talks only to this file, and this file talks to the agents."""
 import base64
+import hashlib
 import json
 import os
 import threading
 import time
 import uuid
+from datetime import datetime
 from typing import Literal
 
 from pathlib import Path
@@ -16,8 +18,8 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field, ValidationError
 
 from . import ibm
-from .agents import start, urgency
-from .banks import COMPLAINTS, HOLD_SCORE, DemoBank, IbmBank
+from .agents import start, urgency, victim_names
+from .banks import COMPLAINTS, HOLD_SCORE, REASONS, SOURCES, TYPES, DemoBank, IbmBank
 from .brain import CONNECTOR, Brain, saved
 from .money import follow
 
@@ -37,15 +39,18 @@ def bank(name):
     return BANKS[name]
 
 
+class Complaint(BaseModel):
+    """What the agents need from a complaint registered on the screen. No names and no free text, because it travels in the run's address."""
+    payments: list[str] = Field(min_length=1, max_length=10)
+    received: datetime
+    reason: Literal["app_fraud", "unauthorised", "takeover", "mule", "other"] = "other"
+
 class NewRun(BaseModel):
     bank: str = "demo"
-    case: str
+    case: str = Field(pattern=r"^[A-Za-z0-9-]{1,40}$")
+    complaint: Complaint | None = None
     challenger: bool = True
     brain: Literal["recorded", "live", "rules"] = "rules"
-
-class NewCase(BaseModel):
-    transactions: list[str]
-    story: str = "Added on the screen."
 
 class Decide(BaseModel):
     action: Literal["approve", "edit", "reject", "more"]
@@ -62,7 +67,7 @@ class Recipe(NewRun):
 def about():
     """What this copy of MuleTrace can offer, so the screen shows only what works."""
     s = saved()
-    return {"ibm": ibm.DB.exists(), "live": LIVE, "add": not PUBLIC, "public": PUBLIC, "recorded": s["date"], "hold_score": HOLD_SCORE}
+    return {"ibm": ibm.DB.exists(), "live": LIVE, "types": TYPES, "sources": SOURCES, "reasons": REASONS, "public": PUBLIC, "recorded": s["date"], "hold_score": HOLD_SCORE}
 
 
 @app.get("/results")
@@ -82,16 +87,29 @@ def cases(source: str = "demo"):
 @app.get("/payments")
 def payments():
     d = bank("demo")
-    return [vars(x) for x in d.ledger if x.time.year == 2027 and not x.dst.startswith("CASH:")]
+    used = {i: c["id"] for c in COMPLAINTS for i in c["victims"]}
+    return [{"id": x.id, "time": x.time, "from": x.src[-4:], "to": x.dst[-4:], "amount": x.amount, "mode": x.mode, "case": used.get(x.id)}
+            for x in d.ledger if x.time.year == 2027 and not x.dst.startswith("CASH:")]
 
 
-@app.post("/cases")
-def add_case(c: NewCase):
-    if PUBLIC:                                          # the online list is shared, so visitors must not write into it
-        raise HTTPException(403, "The online demo does not take new complaints.")
-    if not c.transactions or any(i not in bank("demo").by_id for i in c.transactions):
-        raise HTTPException(404, "That payment is not in the demo bank.")
-    return {"id": bank("demo").add_complaint(c.transactions, c.story)}
+@app.post("/check")
+def check(r: NewRun):
+    """Checks a complaint before it is registered. Nothing is stored here."""
+    c = complaint(r)
+    return {k: c[k] for k in ("id", "title", "loss", "count", "first", "now", "victims")} | {"urgency": urgency(c)}
+
+
+def complaint(r):
+    """The case to investigate: one from the bank's list, or one registered on the screen."""
+    if not r.complaint:
+        return r.case
+    if r.bank != "demo":
+        raise HTTPException(422, "A complaint can only be registered for the demo bank.")
+    c = r.complaint
+    try:
+        return bank("demo").registered(r.case, list(dict.fromkeys(c.payments)), c.received.replace(tzinfo=None), c.reason)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
 
 
 def work(run, feed):
@@ -110,7 +128,7 @@ def work(run, feed):
 def launch(r, rid, wait):
     brain = Brain({"recorded": "recorded", "live": "offline" if PUBLIC or not LIVE else "live", "rules": "offline"}[r.brain])
     try:
-        team, graph, first, cfg = start(bank(r.bank), brain, r.case, r.challenger)
+        team, graph, first, cfg = start(bank(r.bank), brain, complaint(r), r.challenger)
     except StopIteration:
         raise HTTPException(404, "No such case.")
     run = {"team": team, "graph": graph, "cfg": cfg, "bank": r.bank, "brain": brain, "state": first, "status": "working", "seconds": 0.0, "ask": r}
@@ -140,9 +158,15 @@ def address(r):
     return "r-" + base64.urlsafe_b64encode(r.model_dump_json(exclude_defaults=True).encode()).decode().rstrip("=")
 
 
+def version(rid, run):
+    """A short name for this exact investigation. It stays the same after the decision, so reports and the audit trail agree."""
+    base = address(run["ask"].model_copy(update={"acts": []})) if rid.startswith("r-") else rid
+    return hashlib.sha256(base.encode()).hexdigest()[:8]
+
+
 def same_every_time(r):
-    """Rules and saved answers give the same result each time. A live model does not, and added complaints live only in memory."""
-    return r.bank == "demo" and r.brain != "live" and any(c["id"] == r.case for c in COMPLAINTS)
+    """Rules and saved answers give the same result each time. A live model does not."""
+    return r.bank == "demo" and r.brain != "live" and (r.complaint is not None or any(c["id"] == r.case for c in COMPLAINTS))
 
 
 @app.post("/runs")
@@ -171,9 +195,11 @@ def view(rid: str):
     run = get(rid)
     s, team = run["state"], run["team"]
     out = {"status": run["status"], "error": run.get("error"), "seconds": run["seconds"], "log": s.get("log", []), "brain": {"offline": "rules", "recorded": "recorded"}.get(run["brain"].mode, "live"),
-           "case": run["ask"].case, "title": s["complaint"]["title"], "loss": s["complaint"]["loss"], "challenger": run["ask"].challenger,
+           "case": run["ask"].case, "version": version(rid, run), "received": s["complaint"]["now"], "first": s["complaint"]["first"], "urgency": urgency(s["complaint"]),
+           "complaint": run["ask"].complaint, "title": s["complaint"]["title"], "loss": s["complaint"]["loss"], "challenger": run["ask"].challenger,
            "calls": run["brain"].calls, "failures": run["brain"].failures, "currency": team.bank.currency, "bank": run["bank"],
            "report": s.get("report"), "holds": s.get("holds"), "decision": s.get("decision"), "accounts": [], "links": []}
+    out["victims"] = s["complaint"]["victims"]
     if not s.get("txs"):
         return out
     tr = team.trail(s)
@@ -186,14 +212,13 @@ def view(rid: str):
                                 "received": round(tr.received[a], 2), "score": sc.get("score"), "why": sc.get("why", []), "verdict": v and v["verdict"],
                                 "argument": v and v["argument"], "balance": None if cash else team.bank.balance(a, s["complaint"]["now"]), "hop": tr.hops[a]})
     out["links"] = [{"id": l["tx"].id, "src": l["tx"].src, "dst": l["tx"].dst, "stolen": round(l["stolen"], 2), "time": l["tx"].time} for l in tr.links]
-    out["victims"] = s["complaint"]["victims"]
     out["frames"] = frames(s)
     return out
 
 
 def frames(s):
     """The money trail as the team knew it after each set of opened accounts, so the screen can show it growing step by step."""
-    comp, out = {i: f"Victim {n + 1}" for n, i in enumerate(s["complaint"]["victims"])}, {}
+    comp, out = victim_names(s["complaint"]), {}
     for opened in [[]] + [l["opened"] for l in s["log"] if "opened" in l]:
         if len(opened) not in out:
             tr = follow(s["txs"].values(), comp, set(opened))
@@ -221,12 +246,22 @@ def decide(rid: str, d: Decide):
     return {"run": rid}
 
 
+def hide(a):
+    return a if a.startswith("CASH:") else "ending " + a[-4:]
+
+
+def masked(s, team, a):
+    """Holders on the trail are named for the investigator. Everyone else, the victims included, is only an account ending."""
+    name = (team.bank.profile(a) or {}).get("name", "") if a in s["codes"] else ""
+    return f"{name} ({hide(a)})" if name else ("Cash at " + a[5:] if a.startswith("CASH:") else "Account " + hide(a))
+
+
 @app.get("/runs/{rid}/evidence/{eid}")
 def evidence(rid: str, eid: str):
     """What stands behind one line of the report."""
     run = get(rid)
     s, team = run["state"], run["team"]
-    name = lambda a: f"{s['codes'].get(a, '')} {(team.bank.profile(a) or {}).get('name', '')} ({a})".strip()
+    name = lambda a: f"{s['codes'].get(a, '')} {masked(s, team, a)}".strip()
     if eid in s["txs"]:
         x = s["txs"][eid]
     else:
@@ -236,7 +271,7 @@ def evidence(rid: str, eid: str):
     for a, k in s["codes"].items():
         p = team.bank.profile(a)
         if p and eid == f"PRF-{k}":
-            return {"kind": "Account profile", **{q.title(): v for q, v in p.items() if q != "documents"}, "Account": a}
+            return {"kind": "Account profile", **{q.title(): v for q, v in p.items() if q != "documents"}, "Account": hide(a)}
         for d in (p or {}).get("documents", []):
             if d["id"] == eid:
                 return {"kind": "Document", "Text": d["text"], "Payment": d["tx"]}

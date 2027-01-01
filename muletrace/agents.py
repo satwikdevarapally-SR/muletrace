@@ -69,6 +69,15 @@ class Case(TypedDict, total=False):
     log: list
 
 
+def victim_names(complaint):
+    """{payment: victim}. Two payments from the same customer belong to one victim."""
+    seen, out = {}, {}
+    sender = {x.id: x.src for x in complaint.get("victim_txs", [])}
+    for i in complaint["victims"]:
+        out[i] = seen.setdefault(sender.get(i, i), f"Victim {len(seen) + 1}")
+    return out
+
+
 def letters(n):
     return chr(65 + n) if n < 26 else letters(n // 26 - 1) + chr(65 + n % 26)
 
@@ -89,7 +98,7 @@ class Team:
         return "₹" + s + tail + ("." + dec if dec else "")
 
     def trail(self, c):
-        comp = {i: f"Victim {n + 1}" for n, i in enumerate(c["complaint"]["victims"])}
+        comp = victim_names(c["complaint"])
         return follow(c["txs"].values(), comp, set(c.get("opened", [])))
 
     def code_new(self, c, trail):
@@ -387,7 +396,11 @@ class Team:
 def find_circle(tr, codes):
     """Money that returns to an earlier account is a classic laundering shape. NetworkX finds it."""
     g = nx.DiGraph((l["tx"].src, l["tx"].dst) for l in tr.links if l["tx"].src in codes and l["tx"].dst in codes)
-    return next(nx.simple_cycles(g, length_bound=8), None)
+    rings = []
+    for ring in nx.simple_cycles(g, length_bound=8):        # written from its first account, so the report is the same every time
+        i = min(range(len(ring)), key=lambda n: (len(codes[ring[n]]), codes[ring[n]]))
+        rings.append(ring[i:] + ring[:i])
+    return min(rings, key=lambda r: (len(r), [codes[a] for a in r]), default=None)
 
 
 def sentence(facts):
@@ -442,4 +455,4 @@ def build(bank, brain):
 def start(bank, brain, case_id, use_challenger=True):
     team, graph = build(bank, brain)
     first = {"complaint": bank.case(case_id), "use_challenger": use_challenger, "log": [], "loops": 0}
-    return team, graph, first, {"configurable": {"thread_id": case_id}, "recursion_limit": 60}
+    return team, graph, first, {"configurable": {"thread_id": first["complaint"]["id"]}, "recursion_limit": 60}
