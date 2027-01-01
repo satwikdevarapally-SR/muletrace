@@ -1,4 +1,5 @@
-// The screen. It shows what the backend did, step by step. It never calculates an amount or makes a decision itself.
+// The investigation. It shows what the backend did, step by step. It never calculates an amount or makes a decision itself.
+// The pages around it are in desk.js.
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ""}</svg>`;
@@ -7,7 +8,7 @@ const PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.500v11l9-5.500z"/></svg>', 
 const PREV = '<svg viewBox="0 0 16 16"><path d="M10.500 3v10l-6-5z"/></svg>', NEXT = '<svg viewBox="0 0 16 16"><path d="M5.500 3v10l6-5z"/></svg>';
 
 const S = {about: {}, queue: [], bank: "demo", pick: null, brain: "recorded", challenger: true, id: null, run: null,
-  at: 0, playing: false, pinned: null, tab: "map", page: "case", model: "llm", busy: false, error: "", results: null, answer: null};
+  at: 0, playing: false, pinned: null, tab: "map", page: "cases", model: "llm", busy: false, error: "", results: null, answer: null};
 let timer = null, poll = null, token = 0;
 
 async function call(path, body) {
@@ -70,30 +71,8 @@ function power(id) {
 }
 const chip = m => `<span class="chip ${m}">${icon(m)}${m === "formula" ? "Formula" : MODELS[m].name}</span>`;
 
-/* ---------- left: complaints ---------- */
-function desk() {
-  $("#banks").innerHTML = S.about.ibm ? seg("bank", {demo: "Demo bank", ibm: "IBM data"}, S.bank) : "";
-  $("#queue").innerHTML = S.queue.map(c => `<button class="case ${c.id === S.pick ? "on" : ""}" data-case="${h(c.id)}"><b>${h(c.title)}</b>
-    <span>${money(c.loss, S.bank === "ibm" ? "$" : "₹")} lost, ${c.urgency.hours.toFixed(1)} hours ago</span><span class="story">${h(c.story)}</span></button>`).join("");
-  const brains = {...(S.bank === "demo" && S.about.recorded ? {recorded: S.about.live ? "Recorded" : "AI"} : {}), ...(S.about.live ? {live: "Live"} : {}), rules: S.about.live ? "Rules" : "Rules only"};
-  if (!brains[S.brain]) S.brain = "rules";
-  const day = S.about.recorded && new Date(S.about.recorded + "T00:00").toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
-  const hint = {recorded: `Real answers from a large language model, saved on ${day} and replayed. Code checks them again each time.`, live: "Asks the language model now. Usually takes under a minute and needs internet.", rules: "No AI. Each agent follows its written rule."}[S.brain];
-  $("#options").innerHTML = `<p class="label">How the agents think</p>${seg("brain", brains, S.brain)}<p class="hint">${hint}</p>
-    <button class="switch" role="switch" aria-checked="${S.challenger}" id="chal">Challenger agent<i></i></button>
-    <p class="hint">${S.challenger ? "Every suspicious account gets a defence." : "Off: see who would be held without a defence."}</p>`;
-  $("#go").disabled = S.busy || !S.pick;
-  $("#go").textContent = S.busy ? "Working…" : "Investigate";
-}
+/* ---------- small controls ---------- */
 const seg = (name, o, on) => `<div class="seg">${Object.entries(o).map(([k, t]) => `<button data-seg="${name}" data-v="${k}" class="${k === on ? "on" : ""}" aria-pressed="${k === on}">${t}</button>`).join("")}</div>`;
-
-async function addForm() {
-  if (!S.about.add || S.bank !== "demo") { $("#add").innerHTML = ""; return; }
-  if ($("#add details")) return;
-  const pays = await call("/payments");
-  $("#add").innerHTML = `<details><summary>Report a different payment</summary><div class="pays">${pays.map(p => `<label><input type="checkbox" value="${h(p.id)}">${h(p.id)}: ${money(p.amount, "₹")} at ${h(p.time.slice(11, 16))}</label>`).join("")}</div>
-    <button class="plain" id="addcase">Add complaint</button></details>`;
-}
 
 /* ---------- centre: the team ---------- */
 function board() {
@@ -128,17 +107,13 @@ function wires(on) {
 /* ---------- centre: what is happening now ---------- */
 function now() {
   const el = $("#now");
-  if (!S.run) {
-    const c = S.queue.find(c => c.id === S.pick);
-    el.innerHTML = `<div class="said"><p><b>Ready.</b> ${c ? `The team will look into “${h(c.title)}”.` : "Choose a complaint."}</p><p class="why">Press Investigate to watch the agents work, or click any agent to see what it does and which model it uses.</p></div>`;
-    return;
-  }
+  if (!S.run) { el.innerHTML = startCard(); return; }
   const l = step(), n = log().length, think = S.run.status === "working" && S.at >= last();
   let said;
   if (S.run.status === "failed") said = `<p><b>The investigation stopped.</b></p><p class="why">${h(S.run.error)}</p>`;
   else if (think) said = `<p><b>${TEAM[active()].name}</b> is thinking…</p><p class="why">${l ? h(l.did + ". " + l.why) : "Starting the case."}</p>`;
   else if (l) said = `<p><b>${h(l.who)}:</b> ${h(l.did)}</p>${byChip(l)}<p class="why">${h(l.why)}</p>`;
-  else said = `<p><b>The agents have stopped.</b> ${S.run.holds.length ? `They propose holding ${money(S.run.holds.reduce((a, x) => a + x.amount, 0))}.` : "They propose no hold."}</p><span class="chip person">${icon("investigator")}Waiting for a person</span><p class="why">Nothing is held until a person decides. Use the decision panel.</p>`;
+  else said = `<p><b>The agents have stopped.</b> ${S.run.holds.length ? `They propose holding ${money(S.run.holds.reduce((a, x) => a + x.amount, 0))}.` : "They propose no hold."}</p><span class="chip person">${icon("investigator")}Waiting for a person</span><p class="why">Nothing is held automatically. Use the decision panel.</p>`;
   const kind = x => x.by === "AI" ? "c" : "";
   el.innerHTML = `<div class="said">${said}</div><div class="bar">
     <button class="ctl" id="prev" aria-label="Previous step" ${S.at <= 0 ? "disabled" : ""}>${PREV}</button>
@@ -153,14 +128,10 @@ function now() {
 /* ---------- centre: money trail, report, accounts ---------- */
 function below() {
   const ready = S.run && known().holds !== null && S.run.report;
-  if (!ready && S.tab === "report") S.tab = "map";
-  $("#tabs").innerHTML = [["map", "Money trail"], ["accounts", "Accounts"], ["report", "Evidence report"]].map(([k, t]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}" ${k !== "map" && !S.run || k === "report" && !ready ? "disabled" : ""}>${t}</button>`).join("");
+  if (!S.run || !ready && S.tab === "report") S.tab = S.run ? "map" : "file";
+  $("#tabs").innerHTML = [["map", "Money trail"], ["accounts", "Accounts"], ["report", "Evidence report"], ["file", "Case file"]].map(([k, t]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}" ${k !== "file" && !S.run || k === "report" && !ready ? "disabled" : ""}>${t}</button>`).join("");
   const el = $("#below");
-  if (!S.run) {
-    const c = S.queue.find(c => c.id === S.pick);
-    el.innerHTML = c ? `<div class="empty"><strong>${money(c.loss, S.bank === "ibm" ? "$" : "₹")}</strong>${h(c.story)}<br>The money trail grows here as the Tracer follows it.</div>` : "";
-    return;
-  }
+  if (S.tab === "file") { if (!el.contains(document.activeElement) || !$("#newnote")?.value) el.innerHTML = caseFile(); return; }
   const old = $(".map", el), x = old?.scrollLeft, y = old?.scrollTop, same = el.dataset.run === S.id;
   el.innerHTML = S.tab === "map" ? map() : S.tab === "report" ? report() : accounts();
   const m = $(".map", el);
@@ -172,16 +143,16 @@ function map() {
   const v = S.run, k = known(), links = v.links.filter(l => l.id in k.frame.links);
   if (!links.length) return `<div class="empty">The complaint is being read.</div>`;
   // victims on the left, then one column for each step away from them
-  const many = v.victims.length > 3, nodes = {}, edges = [], cols = [];
+  const who = [...new Set(v.links.filter(l => v.victims.includes(l.id)).map(l => l.src))], many = who.length > 3, nodes = {}, edges = [], cols = [];
   const put = (id, col, o) => { if (!nodes[id]) { nodes[id] = {id, col, ...o}; (cols[col] ||= []).push(nodes[id]); } return nodes[id]; };
   const full = {};                                         // places come from the finished trail, so boxes never jump
   for (const a of v.accounts) full[a.account] = a;
   for (const l of v.links) {
-    const vi = v.victims.indexOf(l.id), src = vi < 0 ? l.src : many ? "V-" + l.dst : "V" + vi;
-    if (vi >= 0) { const n = put(src, 0, {victim: true, n: 0, sum: 0, label: many ? "" : "Victim" + (v.victims.length > 1 ? " " + (vi + 1) : "")}); n.n++; n.sum += l.stolen; }
+    const vi = v.victims.indexOf(l.id), src = vi < 0 ? l.src : many ? "V-" + l.dst : "V" + who.indexOf(l.src);
+    if (vi >= 0) { const n = put(src, 0, {victim: true, n: 0, sum: 0, label: many ? "" : "Victim" + (who.length > 1 ? " " + (who.indexOf(l.src) + 1) : "")}); n.n++; n.sum += l.stolen; }
     put(l.dst, full[l.dst].hop, {a: full[l.dst]});
-    const old = edges.find(e => e.src === src && e.dst === l.dst && vi >= 0 && many);
-    if (old) { old.sum += k.frame.links[l.id] || 0; continue; }
+    const old = edges.find(e => e.src === src && e.dst === l.dst && vi >= 0);
+    if (old) { old.sum += k.frame.links[l.id] || 0; old.more = true; continue; }
     edges.push({src, dst: l.dst, id: l.id, sum: k.frame.links[l.id] || 0, on: l.id in k.frame.links});
   }
   const fan = {}; for (const e of edges) fan[e.src] = (fan[e.src] || 0) + 1;
@@ -199,7 +170,7 @@ function map() {
     if (b.col > a.col) { const x1 = a.x + W, x2 = b.x - 5, m = x1 + (b.x - x1) / 2; d = `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`; tx = fan[e.src] > 4 ? b.x - 38 : m; ty = fan[e.src] > 4 ? y2 - 7 : (y1 + y2) / 2 + (Math.abs(y1 - y2) < 12 ? -8 : 5); }
     else { const x1 = a.x + W / 2, x2 = b.x + W / 2, y = height - 12; d = `M${x1} ${a.y + H}C${x1} ${y} ${x2} ${y} ${x2} ${b.y + H + 5}`; tx = (x1 + x2) / 2; ty = y - 8; }
     amounts += `<text x="${tx}" y="${ty}" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:5;pointer-events:none">${h(money(e.sum))}</text>`;
-    return `<g class="e ${cls(e.id)}" ${String(e.src).startsWith("V-") ? "" : `data-pay="${h(e.id)}"`}><path d="${d}" marker-end="url(#arr)"/><path d="${d}" style="stroke:transparent;stroke-width:14"/></g>`;
+    return `<g class="e ${cls(e.id)}" ${e.more || String(e.src).startsWith("V-") ? 'style="cursor:default"' : `data-pay="${h(e.id)}"`}><path d="${d}" marker-end="url(#arr)"/><path d="${d}" style="stroke:transparent;stroke-width:14"/></g>`;
   }).join("");
   const boxes = Object.values(nodes).filter(n => live.has(n.id)).map(n => {
     let fill = "#fff", line = "#9aa3b0", dash = "", one, two, ink = "", a = n.a, badge = "";
@@ -315,9 +286,9 @@ function decision() {
   if (d) {
     const total = d.holds.reduce((a, x) => a + x.amount, 0);
     return `<h3>Decision</h3><div class="step"><p class="did">${{approve: v.holds.length ? "Hold approved" : "Agreed: no hold", edit: "Hold edited and approved", reject: "Hold rejected"}[d.action]}</p>
-      <p class="why">${total ? `Amount for the bank to hold: ${money(total)}.` : "No money is held."}${d.note ? ` Note: ${h(d.note)}` : ""}</p><span class="chip person">${icon("investigator")}Decided by a person</span></div>
+      <p class="why">${total ? `Recommended to the bank: hold ${money(total)}.` : "No money is held."}${d.note ? ` Note: ${h(d.note)}` : ""}</p><span class="chip person">${icon("investigator")}Decided by a person</span></div>
       ${v.bank === "ibm" ? S.answer ? `<h3>The real answer</h3><p>The pattern was ${h(S.answer.kind.toLowerCase())}. The Tracer found ${S.answer.found} of ${S.answer.links} hidden links. Accounts that took part in laundering: ${h(S.answer.accounts.filter(a => a.laundering).map(a => a.code).join(", ") || "none")}.</p>` : '<button class="plain" id="answer" style="margin-top:12px">Show the real answer</button>' : ""}
-      <div class="decide"><button class="plain" id="again">Start a new case</button></div>`;
+      <div class="decide"><button class="plain" data-report="${h(v.case)}">View report</button><button class="plain" data-page="cases">Back to all cases</button></div>`;
   }
   return `<h3>Your decision</h3>${v.holds.map(x => `<label class="field">Hold on account ${h(x.code)}, ${h(account(x.account).name || "holder not published")}<input type="number" inputmode="decimal" min="0" max="${x.amount}" step="any" value="${x.amount}" id="hold-${h(x.code)}" data-hold="${h(x.account)}"></label><p class="hint">At most ${S.run.currency}${x.amount.toLocaleString(S.run.currency === "$" ? "en-US" : "en-IN")}, the stolen money still there.</p>`).join("") || "<p>The agents found no fair reason to hold any account.</p>"}
     <label class="field">Note for the record (optional)<input type="text" id="note" maxlength="300"></label>
@@ -349,15 +320,8 @@ async function pages() {
     <tr><td>Slowest case, without AI</td><td>Under 2 minutes</td><td>${Math.round(r.max_seconds)} seconds</td><td>${ok("", r.max_seconds < 120)}</td></tr></tbody></table></div>
     <p class="hint" style="margin-top:14px">An account counts as laundering if any of its payments carries IBM's laundering label.</p></div>`;
 }
-function show(page) {
-  S.page = page;
-  for (const p of ["case", "models", "results"]) $("#" + p).hidden = p !== page;
-  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.page === page));
-  if (page === "case") draw(); else { pause(); pages().catch(fail); }
-}
-
 /* ---------- playing the steps ---------- */
-function draw() { board(); now(); below(); inspect(); }
+function draw() { if (S.page !== "case") return; fileStrip(); board(); now(); below(); inspect(); }
 function pause() { S.playing = false; clearTimeout(timer); }
 function go(i, keep) { S.at = Math.max(0, Math.min(i, last())); if (!keep) S.pinned = null; draw(); }
 function play() {
@@ -370,7 +334,7 @@ function play() {
 async function refresh(my) {
   const v = await call("/runs/" + S.id);
   if (my !== token) return;
-  const was = S.run; S.run = v;
+  const was = S.run; S.run = v; S.pick = v.case; track(v);
   const grew = !was || was.log.length !== v.log.length || was.status !== v.status;
   if (v.status === "working") poll = setTimeout(() => refresh(my).catch(fail), 700);
   if (grew) { draw(); if (S.playing) play(); }
@@ -378,43 +342,49 @@ async function refresh(my) {
 async function open(id, at, playing) {
   clearTimeout(poll); pause(); token++;
   S.id = id; S.run = null; S.pinned = null; S.answer = null; S.error = ""; S.tab = "map"; S.at = at;
-  history.replaceState(null, "", id.startsWith("r-") ? "#" + id : location.pathname);
   await refresh(token);
+  address("#" + (id.startsWith("r-") ? id : "case/" + S.pick));
   if (at === Infinity) S.at = last();
-  S.playing = playing; S.busy = false; desk(); draw(); play();
+  S.challenger = S.run.challenger; S.brain = S.run.brain; S.playing = playing; S.busy = false; draw(); play();
 }
 async function investigate() {
-  S.busy = true; desk();
-  try { await open((await call("/runs", {bank: S.bank, case: S.pick, challenger: S.challenger, brain: S.brain})).run, 0, true); if (innerWidth <= 1060) $("#stage").scrollIntoView({behavior: "smooth"}); }
-  catch (e) { fail(e); }
+  S.busy = true; draw();
+  try {
+    const c = current(), id = (await call("/runs", {bank: S.bank, case: S.pick, challenger: S.challenger, brain: S.brain, complaint: c?.complaint})).run;
+    Object.assign(D.cases[S.pick] ||= {}, {ranAt: new Date().toISOString(), decidedAt: null, by: null});
+    await open(id, 0, true); audit("Started an investigation", {note: S.challenger ? "" : "Challenger switched off"});
+  } catch (e) { fail(e); }
 }
 async function decide(d) {
   if (S.busy) return;
   S.busy = true;
   const from = log().length;
   d.note = $("#note")?.value || "";
-  try { await open((await call(`/runs/${S.id}/decide`, d)).run, d.action === "more" ? from : Infinity, d.action === "more"); } catch (e) { fail(e); }
+  const before = holdText(S.run.holds), code = d.account && account(d.account).code;
+  try { await open((await call(`/runs/${S.id}/decide`, d)).run, d.action === "more" ? from : Infinity, d.action === "more");
+    if (d.action !== "more") Object.assign(D.cases[S.pick], {decidedAt: new Date().toISOString(), by: `${D.who.name}, ${D.who.role}`});
+    audit(d.action === "approve" && before === "No hold" ? "Agreed: no hold" : DID[d.action] + (code ? ` on account ${code}` : ""), {before, after: d.action === "more" ? "" : holdText(S.run.decision.holds), note: d.note});
+  } catch (e) { S.error = e.message; S.busy = false; draw(); }
 }
-function fail(e) {
-  S.busy = false; S.playing = false; desk();
-  $("#now").innerHTML = `<div class="error" style="margin:0">${h(e.message)}</div>`;
-}
-function reset() { clearTimeout(poll); pause(); token++; S.run = S.id = S.pinned = null; S.tab = "map"; S.at = 0; history.replaceState(null, "", location.pathname); desk(); draw(); }
-async function loadQueue() {
-  S.queue = await call("/cases?source=" + S.bank);
-  if (!S.queue.some(c => c.id === S.pick)) S.pick = S.queue[0]?.id;
-  desk(); addForm().catch(() => {});
-}
+function quiet() { clearTimeout(poll); pause(); token++; S.run = S.id = S.pinned = null; S.busy = false; S.error = ""; S.tab = "file"; S.at = 0; }
+function reset() { quiet(); address("#case/" + S.pick); draw(); }
+async function loadQueue() { S.queue = await call("/cases?source=" + S.bank); }
 
 document.addEventListener("click", async e => {
   const t = e.target.closest("button,[data-acc],[data-pay],#home"); if (!t) return;
   const d = t.dataset;
-  if (d.page) return show(d.page);
-  if (t.id === "home") { e.preventDefault(); show("case"); return reset(); }
-  if (d.case) { S.pick = d.case; return reset(); }
-  if (d.seg) { S[d.seg] = d.v; if (d.seg === "bank") { S.brain = d.v === "ibm" ? "rules" : "recorded"; S.pick = null; $("#queue").innerHTML = '<p class="soft">Loading…</p>'; try { await loadQueue(); } catch (x) { return fail(x); } } return reset(); }
+  if (d.page) { if (d.page === "reports") REP = null; return show(d.page); }
+  if (t.id === "home") { e.preventDefault(); return show("cases"); }
+  if (d.case) return openCase(d.case);
+  if (d.seg) {
+    S[d.seg] = d.v;
+    if (d.seg !== "bank") return reset();
+    S.brain = d.v === "ibm" ? "rules" : "recorded"; quiet(); $("#rows").innerHTML = '<p class="soft">Loading…</p>';
+    try { await loadQueue(); } catch (x) { S.bank = "demo"; await loadQueue(); await show("cases"); return fail(x); }
+    return show("cases");
+  }
   if (d.at !== undefined) { pause(); S.pinned = d.keep ? {type: "agent", id: d.keep} : null; return go(+d.at, true); }
-  if (d.agent) { pause(); S.pinned = {type: "agent", id: d.agent}; return S.page === "case" ? draw() : show("case"); }
+  if (d.agent) { pause(); S.pinned = {type: "agent", id: d.agent}; if (S.page === "case") return draw(); S.pick ||= S.queue[0]?.id; return show("case"); }
   if (d.model) { S.model = d.model; return show("models"); }
   if (d.ev || d.pay) return evidence(d.ev || d.pay);
   if (d.acc) { pause(); S.pinned = {type: "account", id: d.acc}; return draw(); }
@@ -432,7 +402,6 @@ document.addEventListener("click", async e => {
     case "approve": { const a = Object.fromEntries($$("[data-hold]").map(i => [i.dataset.hold, Math.max(0, +i.value || 0)])); return decide({action: S.run.holds.some(x => Math.abs(a[x.account] - x.amount) > .005) ? "edit" : "approve", amounts: a}); }
     case "reject": return decide({action: "reject"});
     case "more": return decide({action: "more", account: $("#which").value});
-    case "addcase": { const p = $$("#add input:checked").map(i => i.value); if (!p.length) return; try { S.pick = (await call("/cases", {transactions: p})).id; await loadQueue(); S.brain = "rules"; } catch (x) { return fail(x); } return reset(); }
   }
 });
 document.addEventListener("input", e => { if (e.target.dataset.hold !== undefined) $("#approve").textContent = S.run.holds.some(x => Math.abs(+$(`[data-hold="${CSS.escape(x.account)}"]`).value - x.amount) > .005) ? "Approve edited hold" : "Approve hold"; });
@@ -444,17 +413,3 @@ document.addEventListener("keydown", e => {
   else if (e.key === " " && !e.target.closest("button,summary,a")) { e.preventDefault(); $("#play").click(); }
 });
 new ResizeObserver(() => { if (S.page === "case" && $(".agent")) wires(active()); }).observe($("#board"));
-
-(async () => {
-  try {
-    S.about = await call("/about");
-    if (!S.about.recorded) S.brain = "rules";
-    if (S.about.public) $("#demo-note").textContent = "Online demo. Every person, account and payment is made up.";
-    await loadQueue();
-    const id = location.hash.slice(1);
-    if (id.startsWith("r-")) {
-      try { await open(id, Infinity, false); S.pick = S.run.case; S.challenger = S.run.challenger; S.brain = S.run.brain; desk(); return; } catch { S.run = S.id = null; }
-    }
-    desk(); draw();
-  } catch (e) { fail(e); }
-})();
