@@ -7,7 +7,7 @@ const PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.500v11l9-5.500z"/></svg>', 
 const PREV = '<svg viewBox="0 0 16 16"><path d="M10.500 3v10l-6-5z"/></svg>', NEXT = '<svg viewBox="0 0 16 16"><path d="M5.500 3v10l6-5z"/></svg>';
 
 const S = {about: {}, queue: [], bank: "demo", pick: null, brain: "recorded", challenger: true, id: null, run: null,
-  at: 0, playing: false, pinned: null, tab: "map", page: "case", model: "claude", busy: false, error: "", results: null, answer: null};
+  at: 0, playing: false, pinned: null, tab: "map", page: "case", model: "llm", busy: false, error: "", results: null, answer: null};
 let timer = null, poll = null, token = 0;
 
 async function call(path, body) {
@@ -53,18 +53,18 @@ const account = x => S.run.accounts.find(a => a.account === x || a.code === x &&
 /* ---------- who decided a step ---------- */
 function by(l) {
   const t = l.by;
-  if (t === "Claude") return ["claude", "claude", "Decided by Claude"];
+  if (t === "AI") return ["llm", "ai", "Decided by AI"];
   if (t === "a person") return ["investigator", "person", "Decided by a person"];
   if (t === "code") return l.scores && S.run.bank === "ibm" ? ["lightgbm", "", "LightGBM model"] : l.scores ? ["points", "", "Point rules"] : ["formula", "", "Calculated by code"];
   if (t === "only one possible step" || t === "only one branch") return ["rule", "", "Only one choice"];
   if (t === "rule") return ["rule", "", "Written rule"];
-  return ["rule", "", t.includes("failed the check") ? "Claude failed a check, so a rule decided" : "No answer from Claude, so a rule decided"];
+  return ["rule", "", t.includes("failed the check") ? "The AI failed a check, so a rule decided" : "No answer from the AI, so a rule decided"];
 }
 const byChip = l => { const [i, c, t] = by(l); return `<span class="chip ${c}">${icon(i)}${h(t)}</span>`; };
 
 /* ---------- which models power an agent in this run ---------- */
 function power(id) {
-  const ai = (S.run ? S.run.brain : S.brain) !== "rules" ? "claude" : "rule", ibm = (S.run?.bank || S.bank) === "ibm";
+  const ai = (S.run ? S.run.brain : S.brain) !== "rules" ? "llm" : "rule", ibm = (S.run?.bank || S.bank) === "ibm";
   return {supervisor: ["langgraph", ai], triage: ["formula"], tracer: [ai, "money", ...(ibm ? ["duckdb"] : [])], scorer: ibm ? ["lightgbm", "shap", "duckdb"] : ["points"],
     challenger: [ai], action: [ai, "money", "networkx"], investigator: ["langgraph"]}[id];
 }
@@ -75,10 +75,10 @@ function desk() {
   $("#banks").innerHTML = S.about.ibm ? seg("bank", {demo: "Demo bank", ibm: "IBM data"}, S.bank) : "";
   $("#queue").innerHTML = S.queue.map(c => `<button class="case ${c.id === S.pick ? "on" : ""}" data-case="${h(c.id)}"><b>${h(c.title)}</b>
     <span>${money(c.loss, S.bank === "ibm" ? "$" : "₹")} lost, ${c.urgency.hours.toFixed(1)} hours ago</span><span class="story">${h(c.story)}</span></button>`).join("");
-  const brains = {...(S.bank === "demo" && S.about.recorded ? {recorded: S.about.live ? "Recorded" : "Claude"} : {}), ...(S.about.live ? {live: "Live"} : {}), rules: S.about.live ? "Rules" : "Rules only"};
+  const brains = {...(S.bank === "demo" && S.about.recorded ? {recorded: S.about.live ? "Recorded" : "AI"} : {}), ...(S.about.live ? {live: "Live"} : {}), rules: S.about.live ? "Rules" : "Rules only"};
   if (!brains[S.brain]) S.brain = "rules";
   const day = S.about.recorded && new Date(S.about.recorded + "T00:00").toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
-  const hint = {recorded: `Real answers from Claude Opus 5.6, saved on ${day} and replayed. Code checks them again each time.`, live: "Asks Claude Opus 5.6 now. Usually takes under a minute and needs internet.", rules: "No AI. Each agent follows its written rule."}[S.brain];
+  const hint = {recorded: `Real answers from a large language model, saved on ${day} and replayed. Code checks them again each time.`, live: "Asks the language model now. Usually takes under a minute and needs internet.", rules: "No AI. Each agent follows its written rule."}[S.brain];
   $("#options").innerHTML = `<p class="label">How the agents think</p>${seg("brain", brains, S.brain)}<p class="hint">${hint}</p>
     <button class="switch" role="switch" aria-checked="${S.challenger}" id="chal">Challenger agent<i></i></button>
     <p class="hint">${S.challenger ? "Every suspicious account gets a defence." : "Off: see who would be held without a defence."}</p>`;
@@ -139,14 +139,14 @@ function now() {
   else if (think) said = `<p><b>${TEAM[active()].name}</b> is thinking…</p><p class="why">${l ? h(l.did + ". " + l.why) : "Starting the case."}</p>`;
   else if (l) said = `<p><b>${h(l.who)}:</b> ${h(l.did)}</p>${byChip(l)}<p class="why">${h(l.why)}</p>`;
   else said = `<p><b>The agents have stopped.</b> ${S.run.holds.length ? `They propose holding ${money(S.run.holds.reduce((a, x) => a + x.amount, 0))}.` : "They propose no hold."}</p><span class="chip person">${icon("investigator")}Waiting for a person</span><p class="why">Nothing is held until a person decides. Use the decision panel.</p>`;
-  const kind = x => x.by === "Claude" ? "c" : "";
+  const kind = x => x.by === "AI" ? "c" : "";
   el.innerHTML = `<div class="said">${said}</div><div class="bar">
     <button class="ctl" id="prev" aria-label="Previous step" ${S.at <= 0 ? "disabled" : ""}>${PREV}</button>
     <button class="ctl main" id="play" aria-label="${S.playing ? "Pause" : "Play"}">${S.playing ? PAUSE : PLAY}</button>
     <button class="ctl" id="next" aria-label="Next step" ${S.at >= last() ? "disabled" : ""}>${NEXT}</button>
     <div class="ticks">${log().map((x, i) => `<button data-at="${i}" class="${i < S.at ? "past" : i === S.at ? "at" : ""} ${kind(x)}" aria-label="Step ${i + 1}: ${h(x.who)}" title="${h(x.who)}: ${h(x.did)}"></button>`).join("")}${waiting() ? `<button data-at="${n}" class="${S.at === n ? "at" : ""}" aria-label="Your decision" title="Your decision"></button>` : ""}</div>
     <button class="plain" id="end" ${S.at >= last() ? "disabled" : ""}>Show result</button></div>
-    <p class="key"><span><i style="background:#d99477"></i>Claude decided</span><span><i style="background:#8ea6cb"></i>Code or a person</span>
+    <p class="key"><span><i style="background:#d99477"></i>AI decided</span><span><i style="background:#8ea6cb"></i>Code or a person</span>
     <span>${S.run.brain === "live" ? "Live run." : `The work took ${S.run.seconds < 1 ? "under a second" : S.run.seconds.toFixed(1) + " seconds"}. It is shown slowly so you can follow it.`}</span></p>`;
 }
 
@@ -226,7 +226,7 @@ function map() {
 const ids = (list, max = 9) => `<div class="ids">${[...new Set(list)].slice(0, max).map(i => `<button data-ev="${h(i)}">${h(i)}</button>`).join("")}${new Set(list).size > max ? `<span class="soft">and ${new Set(list).size - max} more</span>` : ""}</div>`;
 function report() {
   const r = S.run.report;
-  return `<p class="big">${h(r.summary)}</p><p class="soft">${r.by === "Claude" ? "Written by Claude from facts our code calculated." : "Written by rules from facts our code calculated."} Each claim lists its evidence. Click one to open it.</p>
+  return `<p class="big">${h(r.summary)}</p><p class="soft">${r.by === "AI" ? "Written by AI from facts our code calculated." : "Written by rules from facts our code calculated."} Each claim lists its evidence. Click one to open it.</p>
     ${r.claims.map(c => `<div class="claim"><p>${h(c.text)}</p>${ids(c.evidence)}</div>`).join("")}${r.removed.map(c => `<div class="error">Removed by the claim checker: ${h(c.text)} ${h(c.why)}</div>`).join("")}`;
 }
 function accounts() {
@@ -254,8 +254,8 @@ function inspect() {
 }
 function intro() {
   return `<h2>How the team works</h2><div class="three">
-    <div><span class="ic claude">${icon("claude")}</span><p><b>Claude chooses, argues and writes</b><span>It picks where to look, defends the account holders and writes the report.</span></p></div>
-    <div><span class="ic">${icon("formula")}</span><p><b>Code calculates</b><span>Every amount and score comes from code, and code checks what Claude says.</span></p></div>
+    <div><span class="ic ai">${icon("llm")}</span><p><b>AI chooses, argues and writes</b><span>It picks where to look, defends the account holders and writes the report.</span></p></div>
+    <div><span class="ic">${icon("formula")}</span><p><b>Code calculates</b><span>Every amount and score comes from code, and code checks what the AI says.</span></p></div>
     <div><span class="ic">${icon("investigator")}</span><p><b>A person decides</b><span>The agents only propose. Nothing is held until an investigator approves.</span></p></div></div>
     <h3>Inspect an agent</h3>${["supervisor", ...CREW].map(id => `<button class="power" data-agent="${id}"><span class="ic">${icon(id)}</span><span><b>${TEAM[id].name}</b><span>${TEAM[id].role}</span></span></button>`).join("")}`;
 }
@@ -286,7 +286,7 @@ function detail(l) {
   return "";
 }
 const facts = (list, none) => list.length ? `<ul class="facts">${list.map(f => `<li>${h(f.fact)}${ids([f.id, f.also].filter(Boolean))}</li>`).join("")}</ul>` : `<p class="soft">${none}</p>`;
-const prompt = l => l.asked ? `<details><summary>What Claude saw and answered</summary><p>Claude gets codes only, never a name or account number.</p><h3>Question</h3><p>${h(l.asked.role)}</p><h3>Facts</h3><pre>${h(JSON.stringify(l.asked.facts, null, 1))}</pre><h3>Answer</h3><pre>${h(JSON.stringify(l.asked.answer, null, 1))}</pre></details>` : "";
+const prompt = l => l.asked ? `<details><summary>What the AI saw and answered</summary><p>The AI gets codes only, never a name or account number.</p><h3>Question</h3><p>${h(l.asked.role)}</p><h3>Facts</h3><pre>${h(JSON.stringify(l.asked.facts, null, 1))}</pre><h3>Answer</h3><pre>${h(JSON.stringify(l.asked.answer, null, 1))}</pre></details>` : "";
 
 function accountView(id) {
   const a = account(id), k = known(), v = S.run, s = k.scores[a.code], vd = k.verdict[a.code], held = k.holds?.[a.code], left = k.frame.left[a.account] ?? 0;
@@ -298,7 +298,7 @@ function accountView(id) {
     ${s ? `<h3>Suspicion score</h3>${scoreBar(s).replace(/<button class="link"[^>]*>(.*?)<\/button>/, "<span>70 is the limit for a hold</span>")}` : ""}
     ${vd ? `<h3>What the Challenger said</h3><p>${h(vd.why)}</p><p style="margin-top:8px">${byChip(vd)}</p>${vd.cited.length ? `<div style="margin-top:8px">${ids(vd.cited)}</div>` : ""}` : ""}
     <h3>Payments on the trail</h3>${pays.map(l => `<div class="row"><button class="link" data-ev="${h(l.id)}">${h(l.id)}</button><span>${l.dst === id ? "In" : "Out"}: ${money(k.frame.links[l.id])} at ${h(String(l.time).slice(11, 16))}</span></div>`).join("")}
-    ${a.name ? `<p class="hint" style="margin-top:16px">You see the name because you are the investigator. Claude sees only the letter ${h(a.code)}.</p>` : ""}`;
+    ${a.name ? `<p class="hint" style="margin-top:16px">You see the name because you are the investigator. The AI sees only the letter ${h(a.code)}.</p>` : ""}`;
 }
 async function evidence(id) {
   try {
@@ -330,10 +330,10 @@ async function pages() {
   S.results ||= await call("/results");
   const m = S.results.model, r = S.results.cases, x = MODELS[S.model], item = k => `<button class="power ${k === S.model ? "on" : ""}" data-model="${k}"><span class="ic ${k}">${icon(k)}</span><span><b>${MODELS[k].name}</b><span>${MODELS[k].line}</span></span></button>`;
   const nums = {lightgbm: [[m.trees, "decision trees"], [m.train_accounts.toLocaleString("en-IN"), "account records to learn from, 1 to 6 September"], [m.test_accounts.toLocaleString("en-IN"), "other records to test on, 7 to 10 September"], [`${m.pr_auc_model.toFixed(2)} vs ${m.pr_auc_rules.toFixed(2)}`, "ranking quality (PR-AUC), model vs simple rules. 1.00 is perfect"]],
-    claude: [[4, "agents use it"], [0, "amounts calculated by it"], [0, "names it can see"]]}[S.model];
+    llm: [[4, "agents use it"], [0, "amounts calculated by it"], [0, "names it can see"]]}[S.model];
   const feats = S.model === "lightgbm" ? `<h2>What it looks at most</h2><p class="soft" style="margin-bottom:10px">Share of the model's total learning that came from each fact. The top six of 23.</p><div class="hb">${m.top_features.map(([n, g]) => `<span>${FEATURE[n] || n}</span><span class="b us" title="${(g * 100).toFixed(1)}%"><i style="width:${g / m.top_features[0][1] * 75}%"></i>${(g * 100).toFixed(0)}%</span>`).join("")}</div>` : "";
-  $("#models").innerHTML = `<div class="list"><h2>Models</h2>${["claude", "lightgbm", "shap"].map(item).join("")}<h2>Rules and arithmetic</h2>${["money", "points", "formula", "rule"].map(item).join("")}<h2>Tools</h2>${["langgraph", "networkx", "duckdb"].map(item).join("")}</div>
-    <div class="one">${head(S.model, x.name, `${x.kind}. ${x.by}.`, S.model === "claude" ? "claude" : "")}<p class="lead">${x.what}</p>${nums ? `<div class="nums">${nums.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>` : ""}
+  $("#models").innerHTML = `<div class="list"><h2>Models</h2>${["llm", "lightgbm", "shap"].map(item).join("")}<h2>Rules and arithmetic</h2>${["money", "points", "formula", "rule"].map(item).join("")}<h2>Tools</h2>${["langgraph", "networkx", "duckdb"].map(item).join("")}</div>
+    <div class="one">${head(S.model, x.name, `${x.kind}. ${x.by}.`, S.model === "llm" ? "ai" : "")}<p class="lead">${x.what}</p>${nums ? `<div class="nums">${nums.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>` : ""}
     ${x.list ? `<h2>The points</h2><ul>${x.list.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}<h2>Where it works</h2>${x.jobs.map(([a, t]) => `<button class="power" data-agent="${a}"><span class="ic">${icon(a)}</span><span><b>${TEAM[a].name}</b><span>${t}</span></span></button>`).join("")}${feats}
     ${x.never.length ? `<h2>Limits</h2><ul>${x.never.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}${x.fall ? `<h2>If it goes wrong</h2><p>${x.fall}</p>` : ""}</div>`;
   const arms = [["Hold everyone the money reached", "hold_everyone"], ["Score of 70 or more", "without_challenger"], ["Score and Challenger", "with_challenger"]];
@@ -346,7 +346,7 @@ async function pages() {
     <tr><td>Hidden laundering links found</td><td>80%</td><td>${Math.round(r.link_recall * 100)}% (${r.links_found} of ${r.links})</td><td>${ok("", r.link_recall >= .8)}</td></tr>
     <tr><td>Ranking suspicious accounts (PR-AUC)</td><td>Better than rules (${m.pr_auc_rules.toFixed(2)})</td><td>${m.pr_auc_model.toFixed(2)}</td><td>${ok("", m.pr_auc_model > m.pr_auc_rules)}</td></tr>
     <tr><td>Holds above the traced amount</td><td>0</td><td>${r.holds_above_traced}</td><td>${ok("", r.holds_above_traced === 0)}</td></tr>
-    <tr><td>Slowest case, without Claude</td><td>Under 2 minutes</td><td>${Math.round(r.max_seconds)} seconds</td><td>${ok("", r.max_seconds < 120)}</td></tr></tbody></table></div>
+    <tr><td>Slowest case, without AI</td><td>Under 2 minutes</td><td>${Math.round(r.max_seconds)} seconds</td><td>${ok("", r.max_seconds < 120)}</td></tr></tbody></table></div>
     <p class="hint" style="margin-top:14px">An account counts as laundering if any of its payments carries IBM's laundering label.</p></div>`;
 }
 function show(page) {
@@ -364,7 +364,7 @@ function play() {
   clearTimeout(timer);
   if (!S.playing) return;
   if (S.at >= last()) { if (S.run.status !== "working") { S.playing = false; draw(); } return; }
-  const l = step(), pace = !l ? 900 : l.who === "Supervisor" ? (l.by === "Claude" ? 3200 : 1300) : Math.min(1900 + l.why.length * 14, 5200);
+  const l = step(), pace = !l ? 900 : l.who === "Supervisor" ? (l.by === "AI" ? 3200 : 1300) : Math.min(1900 + l.why.length * 14, 5200);
   timer = setTimeout(() => { S.at++; draw(); play(); }, pace);
 }
 async function refresh(my) {

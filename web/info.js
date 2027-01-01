@@ -7,7 +7,7 @@ const ICON = {
   challenger: '<path d="M12 3 4.500 6v5.500c0 4.600 3.200 7.900 7.500 9.500 4.300-1.600 7.500-4.900 7.500-9.500V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
   action: '<path d="M6 3h8.500L19 7.500V21H6z"/><path d="M14 3v5h5M9 12.500h7M9 16.500h4.500"/>',
   investigator: '<circle cx="12" cy="7.500" r="4"/><path d="M4.500 21c.4-4.600 3.400-7 7.500-7s7.100 2.400 7.500 7"/>',
-  claude: '<path d="M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M7.500 4.200l9 15.600M16.500 4.200l-9 15.600"/>',
+  llm: '<path d="M4 4.500h16v11.500h-8.500L7 20v-4H4z"/><path d="M8 8.500h8M8 12h5"/>',
   lightgbm: '<path d="M12 21v-5M12 16l-5-4M12 16l5-4M7 12 4.500 7.500M7 12l2.500-4.500M17 12l-2.500-4.500M17 12l2.500-4.500"/><circle cx="4.500" cy="5.500" r="1.600"/><circle cx="9.500" cy="5.500" r="1.600"/><circle cx="14.500" cy="5.500" r="1.600"/><circle cx="19.500" cy="5.500" r="1.600"/>',
   shap: '<path d="M12 3v18M12 6.500h7M12 12h4.500M12 17.500H5"/>',
   points: '<path d="M10 6h10M10 12h10M10 18h10M3.500 6l1.300 1.300L7.300 4.800M3.500 12l1.300 1.300 2.500-2.500M3.500 18l1.300 1.300 2.500-2.500"/>',
@@ -37,11 +37,11 @@ const TEAM = {
 };
 
 const MODELS = {
-  claude: {name: "Claude Opus 5.6", kind: "Language model", by: "Anthropic", line: "Chooses, argues and writes",
+  llm: {name: "Large language model", kind: "Generative AI", by: "Ready-made, not trained by us", line: "Chooses, argues and writes",
     what: "The reasoning model behind four agents. It gets a small question with facts, and must answer in a fixed shape that code can check.",
     jobs: [["supervisor", "Chooses who works next when there is a real choice"], ["tracer", "Chooses which accounts to open"], ["challenger", "Argues the defence of each suspicious account"], ["action", "Writes the evidence report"]],
     never: ["Never sees a name or account number, only codes such as D", "Never calculates an amount", "Never holds money"],
-    fall: "If Claude fails, or its answer fails a check, the agent uses its written rule and the log says so."},
+    fall: "If it fails, or its answer fails a check, the agent uses its written rule and the log says so."},
   lightgbm: {name: "LightGBM", kind: "Machine learning model", by: "Open source, trained by us", line: "Scores accounts on the IBM data",
     what: "Hundreds of small decision trees that learned what laundering accounts look like from 23 facts about their payments.",
     jobs: [["scorer", "Ranks each account against all others. 99 means riskier than 99% of accounts"]],
@@ -67,7 +67,7 @@ const MODELS = {
     jobs: [["tracer", "Finds an account's outgoing payments"], ["scorer", "Counts the 23 facts the model needs"]], never: []},
   formula: {name: "Urgency formula", kind: "Plain arithmetic", by: "Written by us", line: "Ranks the complaints",
     what: "The money lost, halved for every 6 hours that have passed.", jobs: [["triage", "Gives each complaint its place in the queue"]], never: []},
-  rule: {name: "Written rule", kind: "Fixed rule", by: "Written by us", line: "Used when Claude is off",
+  rule: {name: "Written rule", kind: "Fixed rule", by: "Written by us", line: "Used when the AI is off",
     what: "Each agent has a simple rule, so the investigation also works without AI and always gives the same result. The Tracer opens the account with the most stolen money first. The Challenger clears an account only with a strong fact and nothing against it.",
     jobs: [["tracer", "Opens the largest amount first"], ["challenger", "Weighs the facts for and against"], ["action", "Lists the facts as claims"]], never: []},
 };

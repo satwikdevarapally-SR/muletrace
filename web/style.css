@@ -1,4 +1,4 @@
-:root{--ink:#15181d;--soft:#5b636e;--line:#dfe2e7;--ground:#f6f7f8;--navy:#17335f;--navy-pale:#e9eef6;--claude:#b04a25;--claude-pale:#fbeee8;--red:#b3261e;--red-pale:#fcebe9;--green:#1f7038;--green-pale:#e6f4ea;--grey:#747c88;color-scheme:light}
+:root{--ink:#15181d;--soft:#5b636e;--line:#dfe2e7;--ground:#f6f7f8;--navy:#17335f;--navy-pale:#e9eef6;--ai:#b04a25;--ai-pale:#fbeee8;--red:#b3261e;--red-pale:#fcebe9;--green:#1f7038;--green-pale:#e6f4ea;--grey:#747c88;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -78,11 +78,11 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
 #lead .chips{margin-left:8px}
 #crew .chips{margin:6px -8px 0;align-self:stretch;border-top:1px solid var(--line);border-radius:0 0 9px 9px;overflow:hidden;flex:1;align-items:stretch}
 #crew .chip{flex:1;justify-content:center;border-radius:0;padding:6px 2px;background:#f6f7f8;white-space:normal;text-wrap:balance}
-#crew .chip.claude{background:var(--claude-pale)}#crew .chip.person{background:var(--navy-pale)}
+#crew .chip.ai{background:var(--ai-pale)}#crew .chip.person{background:var(--navy-pale)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:1.3;border-radius:6px;padding:3px 7px;background:#eef0f3;color:#3b434e;white-space:nowrap}
 .chip svg.i{font-size:11px}
-.chip.claude{background:var(--claude-pale);color:var(--claude)}
+.chip.ai{background:var(--ai-pale);color:var(--ai)}
 .chip.person{background:var(--navy-pale);color:var(--navy)}
 
 #now{background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:16px;padding:14px 16px;flex:none}
@@ -95,7 +95,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
 .ticks button{flex:1;height:22px;position:relative}
 .ticks button::before{content:"";position:absolute;inset:8px 0;border-radius:3px;background:#dde1e7}
 .ticks button.past::before{background:#8ea6cb}.ticks button.past.c::before{background:#d99477}
-.ticks button.at::before{inset:4px 0;background:var(--navy)}.ticks button.at.c::before{background:var(--claude)}
+.ticks button.at::before{inset:4px 0;background:var(--navy)}.ticks button.at.c::before{background:var(--ai)}
 .ctl{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;flex:none}
 .ctl:hover{border-color:var(--ink)}.ctl:disabled{opacity:.35}
 .ctl svg{width:16px;height:16px;fill:currentColor}
@@ -135,12 +135,12 @@ tr[data-acc]{cursor:pointer}tr[data-acc]:hover td{background:var(--ground)}
 .who{display:flex;gap:12px;align-items:center}
 .who .face{width:48px;height:48px;border-radius:24px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
 .who h2{font-size:20px;margin:0!important}.who p{color:var(--soft)}
-.who .face.red{background:var(--red)}.who .face.green{background:var(--green)}.who .face.claude{background:var(--claude)}.who .face.grey{background:var(--grey)}
+.who .face.red{background:var(--red)}.who .face.green{background:var(--green)}.who .face.ai{background:var(--ai)}.who .face.grey{background:var(--grey)}
 #inspector .does{margin-top:12px}
 .power{display:flex;gap:10px;padding:9px 0;width:100%;border-top:1px solid var(--line);align-items:flex-start}
 .power:first-of-type{border:0}
 .power .ic{width:32px;height:32px;border-radius:8px;background:#eef0f3;color:#3b434e;display:grid;place-items:center;font-size:15px;flex:none}
-.power .ic.claude{background:var(--claude-pale);color:var(--claude)}
+.power .ic.ai{background:var(--ai-pale);color:var(--ai)}
 .power b{display:block;color:var(--ink);font-size:15px;line-height:1.3}.power span{font-size:13.5px;color:var(--soft);line-height:1.4;display:block}
 .power:hover b{text-decoration:underline;text-underline-offset:3px}
 .step{background:var(--ground);border-radius:10px;padding:14px}
@@ -173,7 +173,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 ui-monospace,Men
 .error{background:var(--red-pale);color:var(--red);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
 .three{display:grid;gap:14px;margin-top:16px}.three div{display:flex;gap:12px;align-items:flex-start}
 .three .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:var(--navy-pale);color:var(--navy);font-size:16px;flex:none}
-.three .claude{background:var(--claude-pale);color:var(--claude)}.three b{display:block}.three span{color:var(--soft);font-size:14px;line-height:1.45;display:block}
+.three .ai{background:var(--ai-pale);color:var(--ai)}.three b{display:block}.three span{color:var(--soft);font-size:14px;line-height:1.45;display:block}
 
 /* other pages */
 #models,#results{flex:1;min-height:0;overflow-y:auto}
