@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MuleTrace</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#" id="home"><img src="/web/icon.svg" alt="" width="26" height="26">MuleTrace</a>
+  <nav>
+    <button data-page="case" class="on">Case desk</button>
+    <button data-page="models">Models and tools</button>
+    <button data-page="results">Test results</button>
+  </nav>
+  <span id="demo-note"></span>
+</header>
+
+<main id="case">
+  <aside id="desk"><div class="in">
+    <h2>Complaints</h2>
+    <p class="soft">Most urgent first</p>
+    <div id="banks"></div>
+    <div id="queue"></div>
+    <div id="options"></div>
+    <div id="add"></div></div>
+    <button class="go" id="go">Investigate</button>
+  </aside>
+  <section id="stage">
+    <div id="board"><svg id="wires" aria-hidden="true"></svg><div id="lead"></div><div id="crew"></div></div>
+    <div id="now" aria-live="polite"></div>
+    <div id="tabs"></div>
+    <div id="below"></div>
+  </section>
+  <aside id="inspector" aria-label="Inspector"></aside>
+</main>
+<main id="models" hidden></main>
+<main id="results" hidden></main>
+<script src="/web/info.js"></script>
+<script src="/web/app.js"></script>
+</body>
+</html>
