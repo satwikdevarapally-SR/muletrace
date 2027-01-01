@@ -127,3 +127,34 @@ def test_networkx_finds_money_that_comes_back():
     txs = [Tx(f"T{n}", T0 + timedelta(minutes=n), a, b, 100.0) for n, (a, b) in enumerate(hops)]
     assert set(find_circle(follow(txs, {"T0": "Victim 1"}, {"A", "B", "C"}), {"A": "A", "B": "B", "C": "C"})) == {"A", "B", "C"}
     assert find_circle(follow(txs[:3], {"T0": "Victim 1"}, {"A", "B", "C"}), {"A": "A", "B": "B", "C": "C"}) is None
+
+
+def test_saved_claude_answers_cover_every_demo_case_and_change_no_amount():
+    for case in ("CASE-1", "CASE-2", "CASE-3"):
+        for challenger in (True, False):
+            b = Brain("recorded")
+            team, *_, s = run(case, challenger, b)
+            assert b.calls and not b.failures and s["report"]["by"] == "Claude" and not s["report"]["removed"]
+            plain = run(case, challenger)[3]
+            assert [(h["code"], h["amount"]) for h in s["holds"]] == [(h["code"], h["amount"]) for h in plain["holds"]]
+
+
+def test_an_open_case_survives_a_new_server():
+    from fastapi.testclient import TestClient
+    from muletrace import api
+    c = TestClient(api.app)
+    rid = c.post("/runs", json={"case": "CASE-1", "brain": "recorded"}).json()["run"]
+    api.RUNS.clear()
+    v = c.get(f"/runs/{rid}").json()
+    assert v["status"] == "waiting" and v["brain"] == "recorded" and v["holds"][0]["amount"] == 60000
+    last = v["frames"][str(max(int(k) for k in v["frames"]))]
+    assert last["left"] == {a["account"]: a["left"] for a in v["accounts"]}
+    api.RUNS.clear()
+    done = c.post(f"/runs/{rid}/decide", json={"action": "edit", "amounts": {v["holds"][0]["account"]: 5000}, "note": "x"}).json()["run"]
+    api.RUNS.clear()
+    d = c.get(f"/runs/{done}").json()
+    assert d["status"] == "done" and d["decision"]["holds"][0]["amount"] == 5000
+    assert c.get(f"/runs/{rid}").json()["status"] == "waiting"
+    assert c.post(f"/runs/{done}/decide", json={"action": "approve"}).status_code == 409
+    assert [c.get(f"/runs/{x}").status_code for x in ("r-abc", "r-%%%", "nope")] == [404] * 3
+    assert c.post("/runs", json={"case": "NOPE"}).status_code == 404
