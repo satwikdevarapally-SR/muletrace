@@ -83,7 +83,7 @@ def test_claim_checker():
 
 class Liar(Brain):
     """A badly behaved AI: wrong workers, unknown accounts, clears everyone without a fact."""
-    def __init__(self): super().__init__("api"); self.seen = []
+    def __init__(self): super().__init__("live"); self.seen = []
     def ask(self, role, facts, shape):
         self.seen.append(str(facts))
         if shape is NextWorker: return NextWorker(next="freeze_everyone", reason="x")
@@ -102,7 +102,7 @@ def test_a_bad_ai_cannot_break_the_result_and_sees_no_names():
 
 def test_ai_that_stops_early_does_not_loop():
     class Lazy(Brain):
-        def __init__(self): super().__init__("api")
+        def __init__(self): super().__init__("live")
         def ask(self, role, facts, shape):
             return OpenAccounts(open=[], reason="small") if shape is OpenAccounts else None
     *_, s = run("CASE-1", brain=Lazy())
@@ -129,12 +129,12 @@ def test_networkx_finds_money_that_comes_back():
     assert find_circle(follow(txs[:3], {"T0": "Victim 1"}, {"A", "B", "C"}), {"A": "A", "B": "B", "C": "C"}) is None
 
 
-def test_saved_claude_answers_cover_every_demo_case_and_change_no_amount():
+def test_saved_answers_cover_every_demo_case_and_change_no_amount():
     for case in ("CASE-1", "CASE-2", "CASE-3"):
         for challenger in (True, False):
             b = Brain("recorded")
             team, *_, s = run(case, challenger, b)
-            assert b.calls and not b.failures and s["report"]["by"] == "Claude" and not s["report"]["removed"]
+            assert b.calls and not b.failures and s["report"]["by"] == "AI" and not s["report"]["removed"]
             plain = run(case, challenger)[3]
             assert [(h["code"], h["amount"]) for h in s["holds"]] == [(h["code"], h["amount"]) for h in plain["holds"]]
 
@@ -160,7 +160,7 @@ def test_an_open_case_survives_a_new_server():
     assert c.post("/runs", json={"case": "NOPE"}).status_code == 404
 
 
-def test_online_visitors_cannot_add_complaints_or_use_live_claude(monkeypatch):
+def test_online_visitors_cannot_add_complaints_or_use_live_ai(monkeypatch):
     from fastapi.testclient import TestClient
     from muletrace import api
     monkeypatch.setattr(api, "PUBLIC", True)
