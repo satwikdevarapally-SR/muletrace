@@ -14,7 +14,7 @@ Python 3.12 or newer. On a Mac, LightGBM also needs `brew install libomp`.
 
 Open http://localhost:8041. The demo bank works straight away.
 
-For the IBM cases, put `HI-Small_Trans.csv` and `HI-Small_Patterns.txt` from [IBM's Kaggle dataset](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) in `data/ibm/`, then run:
+13 IBM cases work straight away from a small extract (`models/ibm_sample.*`). They are the first three of each laundering pattern in the test days, and give the same results as the full data. To train, measure, or run live AI on IBM cases, you need the full data: put `HI-Small_Trans.csv` and `HI-Small_Patterns.txt` from [IBM's Kaggle dataset](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) in `data/ibm/`, then run:
 
     .venv/bin/python -c "from muletrace import ibm; ibm.build()"
 
@@ -23,12 +23,15 @@ Measure everything: `.venv/bin/python -m muletrace.evaluate`
 Tests: `.venv/bin/pytest`
 
 ## The screen
+- **Agents**: the first page. What each agent does, what it may not do and what runs behind it. "Watch them work" runs a demo case.
 - **Cases**: cards for solved cases, money secured and decisions waiting, and the list of cases with search, filters and sorting.
 - **Register complaint**: a form for a new case. Pick the disputed payments, check the summary, and let the agents investigate it.
-- **Investigation**: the team board shows which agent is working and the model behind it. Click an agent, account or payment to inspect it. The left and right arrow keys move between steps, and the space bar plays or pauses. The decision is made here.
+- **Investigation**: the team board shows which agent is working and the model behind it. The decision panel sits under the team and opens when the agents finish. Click an agent, account or payment to see its details. The left and right arrow keys move between steps, and the space bar plays or pauses. The decision is made here.
 - **Reports**: one report for each case, with PDF, CSV and JSON.
 - **Audit trail**: who did what, when, and the hold before and after.
-- **Guidelines**, **Models** and **Test results**.
+- **Guidelines** and **Models**.
+
+The button at the top right switches between light and dark.
 
 Registered cases, decisions and the audit trail are kept in the browser. The server stores none of them. There is no password: the name at the top right is only used in the audit trail.
 
@@ -49,16 +52,20 @@ Live AI appears on the screen when there is an executable script called `llm.loc
 | `muletrace/score.py` | LightGBM model and SHAP reasons |
 | `muletrace/banks.py` | Demo bank and IBM bank |
 | `muletrace/ibm.py` | Loads IBM's data and labelled patterns |
+| `muletrace/sample.py` | Cuts the small extract of 13 IBM cases and checks it against the full data |
 | `muletrace/evaluate.py` | Measures the results |
 | `muletrace/api.py` | Backend |
 | `web/app.js` | The investigation screen |
 | `web/desk.js` | Cases, complaint form, reports, audit trail, guidelines |
 
 ## Deploy
-`Dockerfile.vercel` runs the backend and the screen in one container on Vercel. Deploy with `npx vercel@latest deploy --prod`. The online copy has no IBM data and no live AI. An open case is described fully by its address, so any copy of the server can show it again.
+`Dockerfile.vercel` runs the backend and the screen in one container on Vercel. Deploy with `npx vercel@latest deploy --prod`. The online copy has no live AI. An open case is described fully by its address, so any copy of the server can show it again.
 
 ## Limits
 - All data is synthetic. Results on real accounts are unknown.
 - The model is used only on IBM data. The demo bank uses simple point rules, because IBM's data has no UPI payments.
 - The claim checker proves that evidence exists and that amounts came from code. It cannot prove that every sentence is a fair reading, so a person must still read the report.
 - A real bank sees only its own accounts. Tracing across banks would need the national system, CFCFRMS.
+
+## Data licence
+`models/ibm_sample.parquet` and `models/ibm_sample.json` are an extract of [IBM's synthetic AML data](https://github.com/IBM/AML-Data) (HI-Small), which IBM shares under the [Community Data License Agreement, Sharing, Version 1.0](https://cdla.dev/sharing-1-0/). The extract is shared under the same licence. We changed it: only some payments are kept, and amounts are converted to US dollars.
