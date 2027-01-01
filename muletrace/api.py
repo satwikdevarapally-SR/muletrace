@@ -299,7 +299,17 @@ def answer(rid: str):
 
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-app.mount("/web", StaticFiles(directory=WEB), name="web")
+
+
+class Fresh(StaticFiles):
+    """Browsers must ask for a newer file each time, so a page never runs with an old script after an update."""
+    def file_response(self, *args, **kwargs):
+        r = super().file_response(*args, **kwargs)
+        r.headers["Cache-Control"] = "no-cache"
+        return r
+
+
+app.mount("/web", Fresh(directory=WEB), name="web")
 
 
 @app.get("/")
