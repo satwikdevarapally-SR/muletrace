@@ -1,6 +1,187 @@
 {
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "answers": {
+  "01dc932f62fa4af7a50e": {
+   "summary": "Disputed money from Victim 1, Victim 2 and Victim 3 went round in a circle from Account A to B to C and back to A, and some of it is still in all three accounts. We propose holding ₹57,000 in Account A, ₹50,000 in Account B and ₹40,000 in Account C, while the other money in each account stays usable.",
+   "claims": [
+    {
+     "text": "Account A received ₹1,97,000 of disputed money and ₹57,000 is still there (Victim 1: ₹19,000, Victim 2: ₹19,000, Victim 3: ₹19,000). We propose holding ₹57,000, and the other ₹1,200 stays usable.",
+     "evidence": [
+      "T601",
+      "T602",
+      "T603",
+      "T606",
+      "T604"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,40,000 of disputed money and ₹50,000 is still there (Victim 1: ₹16,666.67, Victim 2: ₹16,666.67, Victim 3: ₹16,666.67). We propose holding ₹50,000, and the other ₹5,000 stays usable.",
+     "evidence": [
+      "T604",
+      "T605"
+     ]
+    },
+    {
+     "text": "Account C received ₹90,000 of disputed money and ₹40,000 is still there (Victim 1: ₹13,333.33, Victim 2: ₹13,333.33, Victim 3: ₹13,333.33). We propose holding ₹40,000, and the other ₹300 stays usable.",
+     "evidence": [
+      "T605",
+      "T606"
+     ]
+    },
+    {
+     "text": "The money went round in a circle: A to B to C and back to A.",
+     "evidence": [
+      "T604",
+      "T605",
+      "T606"
+     ]
+    }
+   ]
+  },
+  "0b4750cf074bda49c625": {
+   "summary": "Account A received ₹2,50,000 of disputed money and sent all of it on, and some of that money is still in accounts B, C and E. We propose holding ₹95,000 in account E, ₹80,000 in account C and ₹15,000 in account B, with no hold on account D.",
+   "claims": [
+    {
+     "text": "Account A received ₹2,50,000 of disputed money and sent all of it on. Nothing is left to hold.",
+     "evidence": [
+      "T621",
+      "T622",
+      "T623",
+      "T625",
+      "T626"
+     ]
+    },
+    {
+     "text": "₹40,000 was withdrawn in cash from account A at ATM-SEC-0092.",
+     "evidence": [
+      "T625"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,10,000 of disputed money and ₹15,000 is still there. We propose holding ₹15,000.",
+     "evidence": [
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account B sent disputed money on within an hour and shares a phone with account E. Its history was seen and gives no fact that supports an innocent explanation.",
+     "evidence": [
+      "PRF-B",
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account C received ₹80,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000; the other ₹2,500 stays usable.",
+     "evidence": [
+      "T623"
+     ]
+    },
+    {
+     "text": "Account E received ₹95,000 of disputed money and ₹95,000 is still there. We propose holding ₹95,000; the other ₹400 stays usable.",
+     "evidence": [
+      "T624"
+     ]
+    },
+    {
+     "text": "In its favour, account E is not flagged for sending the money on quickly, and the shared phone could be a household phone, though no fact shows this. Its history was seen and nothing explains the unusually large payment to this new account.",
+     "evidence": [
+      "PRF-E",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account D received ₹20,000 of disputed money, but we propose no hold. This exact transfer paid a ₹20,000 ticket invoice that shows the passenger's name and ID.",
+     "evidence": [
+      "T626",
+      "DOC-3"
+     ]
+    },
+    {
+     "text": "Account D is a GST-registered travel agency open since 2018. Selling a ticket is its normal business.",
+     "evidence": [
+      "PRF-D"
+     ]
+    }
+   ]
+  },
+  "0bdcfa57b304590d5f79": {
+   "verdicts": [
+    {
+     "account": "A",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and it gave no fact that supports an innocent explanation. The account shares a phone with account B, and the score reasons say it quickly sent on stolen money.",
+     "evidence": [
+      "PRF-A"
+     ]
+    },
+    {
+     "account": "B",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and it gave no fact that supports an innocent explanation. The account shares a phone with account A, and the score reasons say the payment was far larger than it normally receives.",
+     "evidence": [
+      "PRF-B"
+     ]
+    }
+   ]
+  },
+  "0cf6ad79bd0078f0e31e": {
+   "summary": "Disputed money from three victims moved in a circle from account A to B to C and back to A, and part of it is still in each account. We propose holding ₹57,000 in account A, ₹50,000 in account B and ₹40,000 in account C, and the bank decides.",
+   "claims": [
+    {
+     "text": "Account A received ₹1,97,000 of disputed money and ₹57,000 is still there (Victim 1: ₹19,000, Victim 2: ₹19,000, Victim 3: ₹19,000). We propose holding ₹57,000, while the other ₹1,200 stays usable.",
+     "evidence": [
+      "T601",
+      "T602",
+      "T603",
+      "T606",
+      "T604"
+     ]
+    },
+    {
+     "text": "Account A's history was seen and gave no fact that supports an innocent explanation. A shared phone can be innocent, such as in a family, but no fact shows that here, and the account sent stolen money on within an hour.",
+     "evidence": [
+      "PRF-A",
+      "T601",
+      "T602",
+      "T603",
+      "T606",
+      "T604"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,40,000 of disputed money and ₹50,000 is still there (Victim 1: ₹16,666.67, Victim 2: ₹16,666.67, Victim 3: ₹16,666.67). We propose holding ₹50,000, while the other ₹5,000 stays usable.",
+     "evidence": [
+      "T604",
+      "T605"
+     ]
+    },
+    {
+     "text": "Account C received ₹90,000 of disputed money and ₹40,000 is still there (Victim 1: ₹13,333.33, Victim 2: ₹13,333.33, Victim 3: ₹13,333.33). We propose holding ₹40,000, while the other ₹300 stays usable.",
+     "evidence": [
+      "T605",
+      "T606"
+     ]
+    },
+    {
+     "text": "Account C's history was seen and gave no fact that supports innocence. A shared phone could mean a family or household, but no fact shows this, and the account quickly sent on stolen money.",
+     "evidence": [
+      "PRF-C",
+      "T605",
+      "T606"
+     ]
+    },
+    {
+     "text": "The money went round in a circle: A to B to C and back to A.",
+     "evidence": [
+      "T604",
+      "T605",
+      "T606"
+     ]
+    }
+   ]
+  },
   "10e83d7c356b10fc7f08": {
    "summary": "Disputed money from Victim 1 and Victim 2 reached accounts A and B, and we propose holding ₹60,000 in account A and ₹18,000 in account B. Account C also received disputed money, but its suspicion score is below 70, so we propose no hold there.",
    "claims": [
@@ -58,6 +239,77 @@
     }
    ]
   },
+  "172af636c3eddb65bc3b": {
+   "verdicts": [
+    {
+     "account": "B",
+     "verdict": "not_cleared",
+     "argument": "The history was seen, and it gave no facts that support an innocent explanation. The account is new, got a payment far larger than normal, and quickly sent on stolen money, so I have no good defence to offer.",
+     "evidence": []
+    }
+   ]
+  },
+  "18c2ff77ce6af8324ba0": {
+   "verdicts": [
+    {
+     "account": "B",
+     "verdict": "need_history",
+     "argument": "No fact for innocence is on file, and the account shares a phone with account E. Its history has not been seen, so we should check it for an innocent reason, such as a shared family phone, before deciding.",
+     "evidence": [
+      "PRF-B"
+     ]
+    },
+    {
+     "account": "C",
+     "verdict": "need_history",
+     "argument": "The score rests on being paid by a suspect account, being new and getting an unusually large payment, which does not prove guilt. No fact for innocence is on file either, so the history must be seen first.",
+     "evidence": []
+    },
+    {
+     "account": "D",
+     "verdict": "cleared",
+     "argument": "A ticket invoice for ₹20,000 was paid by this exact transfer, and the ticket carries the passenger's name and ID. This fits a normal sale by a GST registered travel agency open since 2018.",
+     "evidence": [
+      "DOC-3",
+      "PRF-D"
+     ]
+    },
+    {
+     "account": "E",
+     "verdict": "need_history",
+     "argument": "No fact for innocence is on file, and the account shares a phone with account B. A shared phone can have an innocent reason, so the history must be seen before deciding.",
+     "evidence": [
+      "PRF-E"
+     ]
+    }
+   ]
+  },
+  "1fe8f9d6b1905ab8aede": {
+   "verdicts": [
+    {
+     "account": "B",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and it gives no fact that supports an innocent explanation. The account sent stolen money on within an hour and shares a phone with account E.",
+     "evidence": [
+      "PRF-B"
+     ]
+    },
+    {
+     "account": "C",
+     "verdict": "not_cleared",
+     "argument": "In its favour, C shares no phone in this trail and is not flagged for sending the money on quickly. But the history was seen and no fact explains why a new account got a payment far larger than normal.",
+     "evidence": []
+    },
+    {
+     "account": "E",
+     "verdict": "not_cleared",
+     "argument": "In its favour, E is not flagged for sending the money on quickly, and a shared phone could be a household phone, but no fact shows this. The history was seen and nothing explains the unusually large payment to this new account.",
+     "evidence": [
+      "PRF-E"
+     ]
+    }
+   ]
+  },
   "276fdfd14834c0aad05c": {
    "verdicts": [
     {
@@ -79,6 +331,40 @@
     }
    ]
   },
+  "292280780f9c48b255dd": {
+   "open": [
+    "B",
+    "C",
+    "D"
+   ],
+   "reason": "B received the most stolen money (₹1,10,000) and got it first, so it is the top priority. C received ₹80,000 just three minutes later. D received less (₹20,000), but that is still worth tracing against a loss of ₹2,50,000, and its money arrived last. All three are two steps from the victim, and the money may be moving on, so open them together."
+  },
+  "2a3a42fef514351eabec": {
+   "verdicts": [
+    {
+     "account": "A",
+     "verdict": "need_history",
+     "argument": "The shared phone with account C could have an innocent cause, such as one household, but no fact here proves that. The history has not been seen, so it should be checked before deciding.",
+     "evidence": [
+      "PRF-A"
+     ]
+    },
+    {
+     "account": "B",
+     "verdict": "need_history",
+     "argument": "No fact for innocence is given, but B is not listed as sharing a phone with another account in this trail. The history has not been seen, so we cannot yet tell if the holder had a normal reason to move the money.",
+     "evidence": []
+    },
+    {
+     "account": "C",
+     "verdict": "need_history",
+     "argument": "The shared phone with account A could have an innocent cause, such as one household, but no fact here proves that. The history has not been seen, so it should be checked before deciding.",
+     "evidence": [
+      "PRF-C"
+     ]
+    }
+   ]
+  },
   "3542f31c6e8e574ad108": {
    "verdicts": [
     {
@@ -88,6 +374,69 @@
      "evidence": [
       "DOC-2",
       "PRF-A"
+     ]
+    }
+   ]
+  },
+  "36757ee2b7f75ae6d6a9": {
+   "summary": "Account A received ₹2,50,000 of disputed money and sent all of it on, so nothing is left there to hold. We propose holding ₹95,000 in account E, ₹80,000 in account C and ₹15,000 in account B, and we propose no hold on account D.",
+   "claims": [
+    {
+     "text": "Account A received ₹2,50,000 of disputed money and sent all of it on. Nothing is left to hold.",
+     "evidence": [
+      "T621",
+      "T622",
+      "T623",
+      "T625",
+      "T626"
+     ]
+    },
+    {
+     "text": "₹40,000 was withdrawn in cash from account A at ATM-SEC-0092.",
+     "evidence": [
+      "T625"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,10,000 of disputed money and ₹15,000 is still there. We propose holding ₹15,000.",
+     "evidence": [
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account B sent stolen money on within an hour, and its history shows no fact for innocence. A shared phone can be innocent, as in a family, but nothing here shows that.",
+     "evidence": [
+      "PRF-B",
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account C received ₹80,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000, and the other ₹2,500 stays usable.",
+     "evidence": [
+      "T623"
+     ]
+    },
+    {
+     "text": "Account E received ₹95,000 of disputed money and ₹95,000 is still there. We propose holding ₹95,000, and the other ₹400 stays usable.",
+     "evidence": [
+      "T624"
+     ]
+    },
+    {
+     "text": "In its favour, account E is not flagged for sending the money on quickly, and a shared phone could be a household phone, though no fact shows this. Its history does not explain the unusually large payment to this new account.",
+     "evidence": [
+      "PRF-E",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account D received ₹20,000 of disputed money, but we propose no hold. This exact transfer paid a ₹20,000 ticket invoice with the passenger's name and ID, which fits a normal sale by a GST registered travel agency open since 2018.",
+     "evidence": [
+      "T626",
+      "DOC-3",
+      "PRF-D"
      ]
     }
    ]
@@ -110,6 +459,49 @@
     }
    ]
   },
+  "3daf0bd5e3054441ed9a": {
+   "summary": "Accounts A and B share a phone, and both received disputed money that is still partly there. We propose holding ₹20,000 in account A and ₹80,000 in account B, for the bank to decide.",
+   "claims": [
+    {
+     "text": "Account A received ₹1,20,000 of disputed money and ₹20,000 is still there. We propose holding ₹20,000, while the other ₹600 stays usable.",
+     "evidence": [
+      "T701",
+      "T702",
+      "T703"
+     ]
+    },
+    {
+     "text": "Account A's history gave no fact that supports an innocent explanation. It shares a phone with account B, and the score reasons say it quickly sent on stolen money.",
+     "evidence": [
+      "PRF-A",
+      "T701",
+      "T702",
+      "T703"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,00,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000, while the other ₹1,000 stays usable.",
+     "evidence": [
+      "T703",
+      "T704"
+     ]
+    },
+    {
+     "text": "Account B's history gave no fact that supports an innocent explanation. It shares a phone with account A, and the score reasons say the payment was far larger than it normally receives.",
+     "evidence": [
+      "PRF-B",
+      "T703",
+      "T704"
+     ]
+    },
+    {
+     "text": "₹20,000 was withdrawn in cash from account B at ATM-HYD-0233.",
+     "evidence": [
+      "T704"
+     ]
+    }
+   ]
+  },
   "5c3af77a640d122a77c8": {
    "verdicts": [
     {
@@ -121,6 +513,25 @@
      ]
     }
    ]
+  },
+  "60e3d9d302c716ab57e7": {
+   "verdicts": [
+    {
+     "account": "E",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and it gave no fact that supports an innocent explanation. A shared phone with account B could mean a family or household link, but no fact shows this, so the concern stands.",
+     "evidence": [
+      "PRF-E"
+     ]
+    }
+   ]
+  },
+  "610c6fc90be78b8b45b0": {
+   "open": [
+    "B",
+    "C"
+   ],
+   "reason": "Open both. B received ₹70,000, the larger share, and got it first, so look at B first. C received ₹30,000 two minutes later, which is still too much to ignore. Both are two steps from the victim, and the money may already be moving on."
   },
   "629adf4ed6bd4c3dc315": {
    "verdicts": [
@@ -138,6 +549,62 @@
      "argument": "B may share a phone with A for a household reason, but no fact here supports that yet. The account history has not been seen, so it should be checked before deciding.",
      "evidence": [
       "PRF-B"
+     ]
+    }
+   ]
+  },
+  "66e812de634e4d0edab4": {
+   "summary": "Disputed money from three victims moved in a circle from Account A to B to C and back to A, and part of it is still in each account. We propose holding ₹57,000 in Account A, ₹50,000 in Account B and ₹40,000 in Account C, and the bank decides.",
+   "claims": [
+    {
+     "text": "Account A received ₹1,97,000 of disputed money and ₹57,000 is still there (Victim 1: ₹19,000, Victim 2: ₹19,000, Victim 3: ₹19,000). We propose holding ₹57,000, and the other ₹1,200 stays usable.",
+     "evidence": [
+      "T601",
+      "T602",
+      "T603",
+      "T606",
+      "T604"
+     ]
+    },
+    {
+     "text": "Account A's history was seen and gave no fact that supports innocence; it quickly sent on stolen money. A shared phone could mean a family or household, but no fact shows this.",
+     "evidence": [
+      "PRF-A",
+      "T601",
+      "T602",
+      "T603",
+      "T606",
+      "T604"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,40,000 of disputed money and ₹50,000 is still there (Victim 1: ₹16,666.67, Victim 2: ₹16,666.67, Victim 3: ₹16,666.67). We propose holding ₹50,000, and the other ₹5,000 stays usable.",
+     "evidence": [
+      "T604",
+      "T605"
+     ]
+    },
+    {
+     "text": "Account C received ₹90,000 of disputed money and ₹40,000 is still there (Victim 1: ₹13,333.33, Victim 2: ₹13,333.33, Victim 3: ₹13,333.33). We propose holding ₹40,000, and the other ₹300 stays usable.",
+     "evidence": [
+      "T605",
+      "T606"
+     ]
+    },
+    {
+     "text": "Account C's history was seen and gave no fact that supports innocence; it quickly sent on stolen money. A shared phone could mean a family or household, but no fact shows this.",
+     "evidence": [
+      "PRF-C",
+      "T605",
+      "T606"
+     ]
+    },
+    {
+     "text": "The money went round in a circle: A to B to C and back to A.",
+     "evidence": [
+      "T604",
+      "T605",
+      "T606"
      ]
     }
    ]
@@ -212,6 +679,18 @@
      "text": "₹10,000 was withdrawn in cash from account B at ATM-HYD-0417.",
      "evidence": [
       "T109"
+     ]
+    }
+   ]
+  },
+  "7a5ad3abebb8d841b12b": {
+   "verdicts": [
+    {
+     "account": "A",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and it gave no fact that supports an innocent explanation. A shared phone can be innocent, such as in a family, but no fact shows that here, and account A also sent stolen money on within an hour.",
+     "evidence": [
+      "PRF-A"
      ]
     }
    ]
@@ -324,12 +803,162 @@
     }
    ]
   },
-  "a4327106b4849cf276ee": {
-   "open": [
-    "B",
-    "C"
-   ],
-   "reason": "Open both. B received ₹70,000, the larger share, so look at it first. C received ₹30,000, which is still too much to leave out of a ₹1,00,000 loss. Both are 2 steps from the victim, and the money arrived only minutes apart, at 13:04 and 13:06. Opening both lets us see where each part of the money went next."
+  "8d0e502248bffe9ec438": {
+   "summary": "Disputed money reached account A (₹1,20,000) and account B (₹1,00,000), and the two accounts share a phone. We propose holding ₹20,000 in account A and ₹80,000 in account B, and the bank decides.",
+   "claims": [
+    {
+     "text": "Account A received ₹1,20,000 of disputed money and ₹20,000 is still there. We propose holding ₹20,000, while the other ₹600 stays usable.",
+     "evidence": [
+      "T701",
+      "T702",
+      "T703"
+     ]
+    },
+    {
+     "text": "Account A's history was seen and gave no fact that supports an innocent explanation. It shares a phone with account B, and the score reasons say it quickly sent on stolen money.",
+     "evidence": [
+      "PRF-A",
+      "T701",
+      "T702",
+      "T703"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,00,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000, while the other ₹1,000 stays usable.",
+     "evidence": [
+      "T703",
+      "T704"
+     ]
+    },
+    {
+     "text": "Account B's history was seen and no fact supports an innocent explanation. The phone ties B to account A; a shared phone could mean a family or household link, but nothing in the facts shows this.",
+     "evidence": [
+      "PRF-B",
+      "T703",
+      "T704"
+     ]
+    },
+    {
+     "text": "₹20,000 was withdrawn in cash from account B at ATM-HYD-0233.",
+     "evidence": [
+      "T704"
+     ]
+    }
+   ]
+  },
+  "988028831c3e38dd81b3": {
+   "summary": "Disputed money of ₹2,50,000 reached account A, which sent all of it on, including a cash withdrawal of ₹40,000. We propose holding ₹95,000 in account E, ₹80,000 in account C and ₹15,000 in account B, with no hold on account D.",
+   "claims": [
+    {
+     "text": "Account A received ₹2,50,000 of disputed money and sent all of it on. Nothing is left to hold.",
+     "evidence": [
+      "T621",
+      "T622",
+      "T623",
+      "T625",
+      "T626"
+     ]
+    },
+    {
+     "text": "₹40,000 was withdrawn in cash from account A at ATM-SEC-0092.",
+     "evidence": [
+      "T625"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,10,000 of disputed money and ₹15,000 is still there. We propose holding ₹15,000.",
+     "evidence": [
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account B sent disputed money on within an hour and shares a phone with account E. Its history was seen and gives no fact that supports an innocent explanation.",
+     "evidence": [
+      "PRF-B",
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account C received ₹80,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000, while the other ₹2,500 stays usable.",
+     "evidence": [
+      "T623"
+     ]
+    },
+    {
+     "text": "Account E received ₹95,000 of disputed money and ₹95,000 is still there. We propose holding ₹95,000, while the other ₹400 stays usable.",
+     "evidence": [
+      "T624"
+     ]
+    },
+    {
+     "text": "In its favour, account E is not flagged for sending money on quickly, and the shared phone could be a household phone, though no fact shows this. Its history was seen and nothing explains the unusually large payment to this new account.",
+     "evidence": [
+      "PRF-E",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account D received ₹20,000 of disputed money, but we propose no hold. This exact transfer paid a ₹20,000 ticket invoice, which fits a normal sale by a GST registered travel agency open since 2018.",
+     "evidence": [
+      "T626",
+      "DOC-3",
+      "PRF-D"
+     ]
+    }
+   ]
+  },
+  "a8346206e9b184219bc4": {
+   "verdicts": [
+    {
+     "account": "C",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and it gave no facts that support an innocent explanation. A shared phone could mean a family or household link, but no fact shows this, and the account also sent stolen money on within an hour.",
+     "evidence": [
+      "PRF-C"
+     ]
+    }
+   ]
+  },
+  "ab6b3260e028196be620": {
+   "verdicts": [
+    {
+     "account": "D",
+     "verdict": "cleared",
+     "argument": "The suspicious payment matches a ₹20,000 ticket invoice paid by this exact transfer, with the passenger's name and ID on the ticket (DOC-3). D is a GST-registered travel agency open since 2018, so selling a ticket is its normal business (PRF-D).",
+     "evidence": [
+      "DOC-3",
+      "PRF-D"
+     ]
+    }
+   ]
+  },
+  "ac43b5d38270902bfe7b": {
+   "summary": "Disputed money reached account A and account B, and ₹20,000 was withdrawn in cash from account B. We propose holding ₹20,000 in account A and ₹80,000 in account B, while the other money in each account stays usable.",
+   "claims": [
+    {
+     "text": "Account A received ₹1,20,000 of disputed money and ₹20,000 is still there. We propose holding ₹20,000, and the other ₹600 stays usable.",
+     "evidence": [
+      "T701",
+      "T702",
+      "T703"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,00,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000, and the other ₹1,000 stays usable.",
+     "evidence": [
+      "T703",
+      "T704"
+     ]
+    },
+    {
+     "text": "₹20,000 was withdrawn in cash from account B at ATM-HYD-0233.",
+     "evidence": [
+      "T704"
+     ]
+    }
+   ]
   },
   "acbb9656ea885ea17d65": {
    "verdicts": [
@@ -339,6 +968,73 @@
      "argument": "The history was seen and it gives no fact that supports an innocent explanation. The account shares a phone with account B, and it quickly sent on at least 30% of the stolen money.",
      "evidence": [
       "PRF-A"
+     ]
+    }
+   ]
+  },
+  "b3db2d53d5988dd1fdb8": {
+   "verdicts": [
+    {
+     "account": "C",
+     "verdict": "not_cleared",
+     "argument": "The history was seen, but it gave no facts that support an innocent explanation. The account is new, was paid directly by a flagged account, and the payment is far larger than it normally receives, so I cannot offer a good defence.",
+     "evidence": []
+    }
+   ]
+  },
+  "babb0c13daa1b6dfaeeb": {
+   "summary": "Account A received ₹2,50,000 of disputed money and sent all of it on, including ₹40,000 withdrawn in cash at ATM-SEC-0092. Disputed money is still in accounts B, C, D and E, and we propose holding ₹15,000 in B, ₹80,000 in C, ₹20,000 in D and ₹95,000 in E.",
+   "claims": [
+    {
+     "text": "Account A received ₹2,50,000 of disputed money and sent all of it on. Nothing is left there to hold.",
+     "evidence": [
+      "T621",
+      "T622",
+      "T623",
+      "T625",
+      "T626"
+     ]
+    },
+    {
+     "text": "₹40,000 was withdrawn in cash from account A at ATM-SEC-0092.",
+     "evidence": [
+      "T625"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,10,000 of disputed money and ₹15,000 is still there. We propose holding ₹15,000.",
+     "evidence": [
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account C received ₹80,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000, while the other ₹2,500 stays usable.",
+     "evidence": [
+      "T623"
+     ]
+    },
+    {
+     "text": "Account D received ₹20,000 of disputed money and ₹20,000 is still there. We propose holding ₹20,000, while the other ₹98,500 stays usable.",
+     "evidence": [
+      "T626"
+     ]
+    },
+    {
+     "text": "Account E received ₹95,000 of disputed money and ₹95,000 is still there. We propose holding ₹95,000, while the other ₹400 stays usable.",
+     "evidence": [
+      "T624"
+     ]
+    }
+   ]
+  },
+  "bcc8a62e847d415c2d3f": {
+   "summary": "Account A received ₹18,000 of disputed money. Its suspicion score is 30, below 70, so we propose no hold.",
+   "claims": [
+    {
+     "text": "Account A received ₹18,000 of disputed money. Its suspicion score is 30, below 70, so we propose no hold.",
+     "evidence": [
+      "T711"
      ]
     }
    ]
@@ -382,6 +1078,74 @@
      "text": "Account C received ₹12,000 of disputed money. Its suspicion score is 40, below 70, so we propose no hold.",
      "evidence": [
       "T204"
+     ]
+    }
+   ]
+  },
+  "c3e841ea51756962c0d9": {
+   "verdicts": [
+    {
+     "account": "B",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and no fact for innocence was found. A shared phone can be innocent, as in a family, but nothing here shows that, and the account also sent stolen money on within an hour.",
+     "evidence": [
+      "PRF-B"
+     ]
+    }
+   ]
+  },
+  "c4b7cdbc8f0a119533bd": {
+   "summary": "Disputed money from three victims moved in a circle from Account A to B to C and back to A, and part of it is still in each account. We propose holding ₹57,000 in Account A, ₹50,000 in Account B and ₹40,000 in Account C, and the bank decides.",
+   "claims": [
+    {
+     "text": "Account A received ₹1,97,000 of disputed money and ₹57,000 is still there (Victim 1: ₹19,000, Victim 2: ₹19,000, Victim 3: ₹19,000). We propose holding ₹57,000, while the other ₹1,200 stays usable.",
+     "evidence": [
+      "T601",
+      "T602",
+      "T603",
+      "T606",
+      "T604"
+     ]
+    },
+    {
+     "text": "Account A's history was seen and gave no fact that supports innocence; the account quickly sent on stolen money. A shared phone could mean a family or household, but no fact shows this.",
+     "evidence": [
+      "PRF-A",
+      "T601",
+      "T602",
+      "T603",
+      "T606",
+      "T604"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,40,000 of disputed money and ₹50,000 is still there (Victim 1: ₹16,666.67, Victim 2: ₹16,666.67, Victim 3: ₹16,666.67). We propose holding ₹50,000, while the other ₹5,000 stays usable.",
+     "evidence": [
+      "T604",
+      "T605"
+     ]
+    },
+    {
+     "text": "Account C received ₹90,000 of disputed money and ₹40,000 is still there (Victim 1: ₹13,333.33, Victim 2: ₹13,333.33, Victim 3: ₹13,333.33). We propose holding ₹40,000, while the other ₹300 stays usable.",
+     "evidence": [
+      "T605",
+      "T606"
+     ]
+    },
+    {
+     "text": "Account C's history was seen and gave no facts that support an innocent explanation; the account sent stolen money on within an hour. A shared phone could mean a family or household link, but no fact shows this.",
+     "evidence": [
+      "PRF-C",
+      "T605",
+      "T606"
+     ]
+    },
+    {
+     "text": "The money went round in a circle: A to B to C and back to A.",
+     "evidence": [
+      "T604",
+      "T605",
+      "T606"
      ]
     }
    ]
@@ -434,6 +1198,49 @@
       "T105",
       "DOC-1",
       "PRF-C"
+     ]
+    }
+   ]
+  },
+  "d4f1c979766dbd672cfb": {
+   "summary": "Disputed money reached account A and account B, which share a phone, and neither history gave a fact that supports an innocent explanation. We propose holding ₹20,000 in account A and ₹80,000 in account B, and the bank decides.",
+   "claims": [
+    {
+     "text": "Account A received ₹1,20,000 of disputed money and ₹20,000 is still there. We propose holding ₹20,000, while the other ₹600 stays usable.",
+     "evidence": [
+      "T701",
+      "T702",
+      "T703"
+     ]
+    },
+    {
+     "text": "Account A shares a phone with account B and quickly sent on at least 30% of the stolen money. Its history was seen and gives no fact that supports an innocent explanation.",
+     "evidence": [
+      "PRF-A",
+      "T701",
+      "T702",
+      "T703"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,00,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000, while the other ₹1,000 stays usable.",
+     "evidence": [
+      "T703",
+      "T704"
+     ]
+    },
+    {
+     "text": "Account B shares a phone with account A, and the score reasons say the payment was far larger than it normally receives. Its history was seen and gave no fact that supports an innocent explanation.",
+     "evidence": [
+      "PRF-B",
+      "T703",
+      "T704"
+     ]
+    },
+    {
+     "text": "₹20,000 was withdrawn in cash from account B at ATM-HYD-0233.",
+     "evidence": [
+      "T704"
      ]
     }
    ]
@@ -521,6 +1328,18 @@
     }
    ]
   },
+  "e10cc180e82ace3ddb3e": {
+   "verdicts": [
+    {
+     "account": "B",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and no fact supports an innocent explanation. A shared phone could mean a family or household link, but nothing in the facts shows this, and the phone ties B to account A.",
+     "evidence": [
+      "PRF-B"
+     ]
+    }
+   ]
+  },
   "e6053ccfebe0ef995db9": {
    "verdicts": [
     {
@@ -537,6 +1356,115 @@
      "argument": "The history was seen and it gave no facts for innocence. A shared phone could mean one household, but no fact supports that, and it does not explain the unusually large payment being sent on so fast.",
      "evidence": [
       "PRF-B"
+     ]
+    }
+   ]
+  },
+  "ee5444e33420acdaf360": {
+   "verdicts": [
+    {
+     "account": "A",
+     "verdict": "need_history",
+     "argument": "No fact for innocence is on file, and sharing a phone with account B could be a household link but that is not proven. The account history has not been seen, so it should be checked before deciding.",
+     "evidence": [
+      "PRF-A"
+     ]
+    },
+    {
+     "account": "B",
+     "verdict": "need_history",
+     "argument": "No fact for innocence is on file, and sharing a phone with account A may have an ordinary reason but none is shown. The account history has not been seen, so it should be checked before deciding.",
+     "evidence": [
+      "PRF-B"
+     ]
+    }
+   ]
+  },
+  "fce3e71e7486378d0045": {
+   "verdicts": [
+    {
+     "account": "A",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and it gave no fact that supports innocence. A shared phone could mean a family or household, but no fact shows this, and the account quickly sent on stolen money.",
+     "evidence": [
+      "PRF-A"
+     ]
+    },
+    {
+     "account": "B",
+     "verdict": "not_cleared",
+     "argument": "No phone link or other listed fact counts against this account, but the history was seen and gave no fact that supports innocence. The account is new, and it quickly sent on stolen money from a payment far larger than normal, with no innocent reason shown.",
+     "evidence": []
+    },
+    {
+     "account": "C",
+     "verdict": "not_cleared",
+     "argument": "The history was seen and it gave no fact that supports innocence. A shared phone could mean a family or household, but no fact shows this, and the account quickly sent on stolen money.",
+     "evidence": [
+      "PRF-C"
+     ]
+    }
+   ]
+  },
+  "fd2bf5219c834dd76407": {
+   "summary": "Account A received ₹2,50,000 of disputed money and sent all of it on, with some taken out as cash and some reaching other accounts. We propose holding ₹95,000 in account E, ₹80,000 in account C and ₹15,000 in account B, and we propose no hold on account D.",
+   "claims": [
+    {
+     "text": "Account A received ₹2,50,000 of disputed money and sent all of it on. Nothing is left to hold.",
+     "evidence": [
+      "T621",
+      "T622",
+      "T623",
+      "T625",
+      "T626"
+     ]
+    },
+    {
+     "text": "₹40,000 was withdrawn in cash from account A at ATM-SEC-0092.",
+     "evidence": [
+      "T625"
+     ]
+    },
+    {
+     "text": "Account B received ₹1,10,000 of disputed money and ₹15,000 is still there. We propose holding ₹15,000.",
+     "evidence": [
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account B sent disputed money on within an hour and shares a phone with account E. Its history gives no fact that supports an innocent explanation.",
+     "evidence": [
+      "PRF-B",
+      "T622",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account C received ₹80,000 of disputed money and ₹80,000 is still there. We propose holding ₹80,000, and the other ₹2,500 stays usable.",
+     "evidence": [
+      "T623"
+     ]
+    },
+    {
+     "text": "Account E received ₹95,000 of disputed money and ₹95,000 is still there. We propose holding ₹95,000, and the other ₹400 stays usable.",
+     "evidence": [
+      "T624"
+     ]
+    },
+    {
+     "text": "Account E's history gives no fact that supports an innocent explanation. The phone it shares with account B could mean a family or household link, but no fact shows this, so the concern stands.",
+     "evidence": [
+      "PRF-E",
+      "T624"
+     ]
+    },
+    {
+     "text": "Account D received ₹20,000 of disputed money, but this exact transfer paid a ₹20,000 ticket invoice and the ticket carries the passenger's name and ID. This fits a normal sale by a GST registered travel agency open since 2018, so we propose no hold.",
+     "evidence": [
+      "T626",
+      "DOC-3",
+      "PRF-D"
      ]
     }
    ]
