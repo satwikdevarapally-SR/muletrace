@@ -1,9 +1,9 @@
-# The online demo on Vercel: demo bank, saved Claude answers and test results.
+# The online demo on Vercel: demo bank, saved AI answers and test results.
 FROM python:3.14-slim
 WORKDIR /app
 COPY requirements-web.txt .
 RUN pip install --no-cache-dir -r requirements-web.txt
-COPY models/results.json models/scorer.json models/claude_answers.json models/
+COPY models/results.json models/scorer.json models/saved_answers.json models/
 COPY muletrace muletrace
 COPY web web
 RUN python -m compileall -q muletrace

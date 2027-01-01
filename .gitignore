@@ -3,7 +3,7 @@ __pycache__/
 .pytest_cache/
 data/
 .DS_Store
-CLAUDE.md
+*.local.sh
 .vercel/
 .vercel
 .env*

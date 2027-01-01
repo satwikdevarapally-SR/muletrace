@@ -4,6 +4,7 @@
 __pycache__
 data
 tests
-CLAUDE.md
+*.md
+*.local.sh
 models/scorer.txt
 models/rank.npy
