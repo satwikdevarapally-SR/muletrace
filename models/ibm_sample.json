@@ -1,0 +1,2186 @@
+{
+"source": "Extract of IBM's synthetic HI-Small data, https://github.com/IBM/AML-Data, shared under CDLA-Sharing-1.0. Amounts converted to US dollars.",
+"cases": [
+{
+"id": "IBM-225",
+"kind": "STACK",
+"start": "2022-09-07T02:40:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3303586",
+"T3303594",
+"T3303590",
+"T3303600",
+"T3303576",
+"T3303612",
+"T3303583",
+"T3303608",
+"T3303579",
+"T3303603",
+"T3303597"
+],
+"links": [
+"T3303592",
+"T3303601",
+"T3303610",
+"T3303588",
+"T3303595",
+"T3303584",
+"T3303614",
+"T3303606",
+"T3303581",
+"T3303578",
+"T3303599"
+]
+},
+{
+"id": "IBM-226",
+"kind": "SCATTER-GATHER",
+"start": "2022-09-07T02:25:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3313375",
+"T3313380",
+"T3313385"
+],
+"links": [
+"T3313378",
+"T3313383",
+"T3313387"
+]
+},
+{
+"id": "IBM-227",
+"kind": "SCATTER-GATHER",
+"start": "2022-09-07T03:15:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3326788",
+"T3326793",
+"T3326806",
+"T3326804",
+"T3326802",
+"T3326798",
+"T3326814",
+"T3326801",
+"T3326794",
+"T3326812",
+"T3326810",
+"T3326791"
+],
+"links": [
+"T3326799",
+"T3326796",
+"T3326808",
+"T3326789",
+"T3326805"
+]
+},
+{
+"id": "IBM-229",
+"kind": "CYCLE",
+"start": "2022-09-07T03:44:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3342050"
+],
+"links": [
+"T3342052",
+"T3342054",
+"T3342055"
+]
+},
+{
+"id": "IBM-230",
+"kind": "STACK",
+"start": "2022-09-07T09:02:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3351997",
+"T3352000",
+"T3351994",
+"T3352003",
+"T3352008",
+"T3351991"
+],
+"links": [
+"T3351998",
+"T3351996",
+"T3352006",
+"T3352002"
+]
+},
+{
+"id": "IBM-231",
+"kind": "CYCLE",
+"start": "2022-09-07T04:14:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3352011",
+"T3352016",
+"T3352014"
+],
+"links": [
+"T3352018",
+"T3352020",
+"T3352012"
+]
+},
+{
+"id": "IBM-235",
+"kind": "SCATTER-GATHER",
+"start": "2022-09-07T07:07:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3411043",
+"T3411048",
+"T3411051",
+"T3411053",
+"T3411055",
+"T3411058",
+"T3411062",
+"T3411066",
+"T3411069",
+"T3411072",
+"T3411075",
+"T3411078",
+"T3411081"
+],
+"links": [
+"T3411046",
+"T3411050",
+"T3411052",
+"T3411054",
+"T3411056",
+"T3411060",
+"T3411064",
+"T3411068",
+"T3411070",
+"T3411074",
+"T3411077",
+"T3411079"
+]
+},
+{
+"id": "IBM-238",
+"kind": "STACK",
+"start": "2022-09-07T15:23:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3444533",
+"T3444545",
+"T3444530",
+"T3444537",
+"T3444535",
+"T3444543",
+"T3444541"
+],
+"links": [
+"T3444547",
+"T3444539",
+"T3444536",
+"T3444534",
+"T3444542"
+]
+},
+{
+"id": "IBM-245",
+"kind": "CYCLE",
+"start": "2022-09-07T16:22:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3586640"
+],
+"links": [
+"T3586642",
+"T3586644"
+]
+},
+{
+"id": "IBM-263",
+"kind": "RANDOM",
+"start": "2022-09-08T01:55:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3785802"
+],
+"links": [
+"T3785803",
+"T3785806",
+"T3785809",
+"T3785810"
+]
+},
+{
+"id": "IBM-272",
+"kind": "GATHER-SCATTER",
+"start": "2022-09-08T10:45:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T3961338",
+"T3961340",
+"T3961341",
+"T3961343",
+"T3961344",
+"T3961345",
+"T3961347",
+"T3961349",
+"T3961351"
+],
+"links": [
+"T3961353",
+"T3961355",
+"T3961357"
+]
+},
+{
+"id": "IBM-289",
+"kind": "RANDOM",
+"start": "2022-09-09T00:26:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T4242451"
+],
+"links": [
+"T4242454",
+"T4242456",
+"T4242459"
+]
+},
+{
+"id": "IBM-322",
+"kind": "RANDOM",
+"start": "2022-09-09T19:31:00",
+"end": "2022-09-10T23:59:00",
+"victims": [
+"T4763832"
+],
+"links": [
+"T4763834",
+"T4763837"
+]
+}
+],
+"scores": {
+"001-800059C00": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 0.13",
+"number of currencies used: 2"
+]
+},
+"001-8000EDBB0": {
+"score": 72.8,
+"why": [
+"share sent by bank transfer (ACH): 0.22",
+"number of payments received: 15",
+"hours between first and last payment: 49.52"
+]
+},
+"001-801368CE0": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 0.25"
+]
+},
+"001-80C707860": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share sent by bank transfer (ACH): 0.14"
+]
+},
+"0010-8060EC5E0": {
+"score": 86.8,
+"why": [
+"share received by bank transfer (ACH): 0.14",
+"share sent by bank transfer (ACH): 0.11",
+"share sent by credit card: 0.44"
+]
+},
+"0010-806542A70": {
+"score": 66.0,
+"why": [
+"number of payments received: 10",
+"largest payment received: 5,702.59",
+"share sent by credit card: nan"
+]
+},
+"0010057-80C3B78E0": {
+"score": 92.0,
+"why": [
+"share received by bank transfer (ACH): 0.18",
+"number of different payers: 4",
+"payments per payer: 2.75"
+]
+},
+"001024-8133F0560": {
+"score": 69.9,
+"why": [
+"largest payment received: 19,265.08",
+"number of different payers: 3",
+"number of payments received: 10"
+]
+},
+"0010344-80DFB9AD0": {
+"score": 99.5,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"share of received money that was sent on: 0.99"
+]
+},
+"001047-807FD59A0": {
+"score": 65.3,
+"why": [
+"payments per payer: 4.50",
+"number of payments received: 9",
+"largest payment received: 3,504.82"
+]
+},
+"001068-8007862D0": {
+"score": 84.5,
+"why": [
+"share received by bank transfer (ACH): 0.40",
+"payments per payer: 2.50",
+"largest payment sent: 6,145.37"
+]
+},
+"001124-80D622B10": {
+"score": 69.8,
+"why": [
+"number of payments received: 12",
+"largest payment sent: 18,573.65",
+"average payment received: 1,696.53"
+]
+},
+"0011642-8054BBA20": {
+"score": 99.9,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 1",
+"largest payment sent: 8,610.64"
+]
+},
+"0011899-804844840": {
+"score": 100.0,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment received: 18,348.21"
+]
+},
+"0011899-807E21DB0": {
+"score": 44.3,
+"why": [
+"largest payment received: 19,220.82",
+"share sent by credit card: nan",
+"number of payments received: 8"
+]
+},
+"0012446-810E4DCA0": {
+"score": 76.1,
+"why": [
+"number of payments received: 23",
+"number of different payers: 4",
+"largest payment received: 86,937.73"
+]
+},
+"0012461-80507A7D0": {
+"score": 42.0,
+"why": [
+"payments per payer: 6",
+"number of payments received: 6",
+"share sent by credit card: nan"
+]
+},
+"001267-802374C40": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share received by bank transfer (ACH): 0.07"
+]
+},
+"0012893-8129806B0": {
+"score": 54.0,
+"why": [
+"share sent by credit card: nan",
+"largest payment received: 2,970.71",
+"number of payments received: 8"
+]
+},
+"001299-801EF79E0": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"share sent by bank transfer (ACH): 0.33",
+"payments to itself: 1"
+]
+},
+"0013029-804F47D50": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 1"
+]
+},
+"0013067-80E602570": {
+"score": 93.6,
+"why": [
+"share received by bank transfer (ACH): 0.08",
+"number of different payers: 3",
+"payments per payer: 4.33"
+]
+},
+"0013078-804F48060": {
+"score": 93.3,
+"why": [
+"share received by bank transfer (ACH): 0.40",
+"payments per payer: 2.50",
+"largest payment received: 6,663.76"
+]
+},
+"0013184-805C26F90": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share sent by bank transfer (ACH): 0.04"
+]
+},
+"0014-81016E050": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 6,368.04"
+]
+},
+"001411-802371D80": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 0.17",
+"largest payment received: 13,201.33",
+"largest payment sent: 11,699.21"
+]
+},
+"0016678-80615B420": {
+"score": 99.7,
+"why": [
+"share received by bank transfer (ACH): 1",
+"largest payment received: 10,492.15",
+"payments per payer: 1.50"
+]
+},
+"0016678-8062541B0": {
+"score": 43.7,
+"why": [
+"share sent by bank transfer (ACH): 0.41",
+"largest payment sent: 883,368.68",
+"hours between first and last payment: 65.38"
+]
+},
+"001669-801AEE130": {
+"score": 45.0,
+"why": [
+"number of payments received: 10",
+"share sent by credit card: 0.47",
+"hours between first and last payment: 81.52"
+]
+},
+"0016792-8063575E0": {
+"score": 58.2,
+"why": [
+"number of payments received: 12",
+"share received by bank transfer (ACH): 0.25",
+"largest payment received: 883,368.68"
+]
+},
+"0017400-8072CB530": {
+"score": 75.1,
+"why": [
+"number of different payers: 3",
+"share received by bank transfer (ACH): 0.14",
+"largest payment received: 6,947.43"
+]
+},
+"0017401-810B542B0": {
+"score": 66.4,
+"why": [
+"number of different payers: 3",
+"largest payment received: 952,643.96",
+"number of payments received: 9"
+]
+},
+"001853-810513550": {
+"score": 65.3,
+"why": [
+"average payment received: 37.19",
+"hours between first and last payment: 85.72",
+"payments per payer: 8"
+]
+},
+"0018951-80D91E290": {
+"score": 56.0,
+"why": [
+"number of payments received: 14",
+"hours between first and last payment: 89.25",
+"share sent by credit card: nan"
+]
+},
+"0021884-8087F0BB0": {
+"score": 88.8,
+"why": [
+"share received by bank transfer (ACH): 0.12",
+"number of different payers: 3",
+"largest payment received: 21,616.30"
+]
+},
+"00220-800118660": {
+"score": 96.2,
+"why": [
+"share received by bank transfer (ACH): 0.10",
+"largest payment received: 17,840.31",
+"number of different payers: 3"
+]
+},
+"00220-8028EFE80": {
+"score": 100.0,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 17,746.73"
+]
+},
+"00220-809751590": {
+"score": 27.0,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"average payment received: 69.88",
+"hours between first and last payment: 77.17"
+]
+},
+"0022155-808CEE0D0": {
+"score": 86.7,
+"why": [
+"largest payment received: 14,344.06",
+"share received by bank transfer (ACH): 0.38",
+"average payment received: 1,184.93"
+]
+},
+"002439-808E53F10": {
+"score": 68.1,
+"why": [
+"share received by bank transfer (ACH): 0.07",
+"number of payments received: 15",
+"hours between first and last payment: 84.80"
+]
+},
+"002467-80E2F27A0": {
+"score": 99.9,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 9,441.33",
+"share sent by cheque: 0"
+]
+},
+"0024779-809103080": {
+"score": 66.4,
+"why": [
+"payments per payer: 9",
+"number of payments received: 9",
+"hours between first and last payment: 49.52"
+]
+},
+"0024922-809181F00": {
+"score": 43.0,
+"why": [
+"share sent by bank transfer (ACH): 0.25",
+"largest payment sent: 109,394.91",
+"share sent by cheque: 0.25"
+]
+},
+"0028094-80A6CED00": {
+"score": 97.8,
+"why": [
+"share received by bank transfer (ACH): 1",
+"payments per payer: 1",
+"largest payment received: 2,894.87"
+]
+},
+"0028248-80A5E6C40": {
+"score": 64.2,
+"why": [
+"number of payments received: 15",
+"number of different payers: 3",
+"largest payment received: 22,012.58"
+]
+},
+"002845-80D3A3380": {
+"score": 55.2,
+"why": [
+"average payment received: 20.93",
+"payments per payer: 8",
+"hours between first and last payment: 53.80"
+]
+},
+"0028768-80AF66020": {
+"score": 64.7,
+"why": [
+"number of payments received: 14",
+"share sent by credit card: nan",
+"payments per payer: 7"
+]
+},
+"003045-80237FFF0": {
+"score": 99.8,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 0.30",
+"largest payment sent: 7,447.35"
+]
+},
+"003149-808582E80": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share sent by bank transfer (ACH): 0.11"
+]
+},
+"0032564-80C1EB8B0": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share sent by bank transfer (ACH): 0.26"
+]
+},
+"0033780-813A1A770": {
+"score": 76.3,
+"why": [
+"number of payments received: 17",
+"payments per payer: 8.50",
+"largest payment received: 1,142,555.75"
+]
+},
+"0033872-80C69CE20": {
+"score": 79.7,
+"why": [
+"share received by bank transfer (ACH): 0.10",
+"number of different payers: 3",
+"hours between first and last payment: 58.45"
+]
+},
+"003514-801F08FB0": {
+"score": 99.9,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 17,746.73",
+"share received by bank transfer (ACH): 0.50"
+]
+},
+"0035684-810D99060": {
+"score": 95.0,
+"why": [
+"share received by bank transfer (ACH): 0.08",
+"number of different payers: 3",
+"payments per payer: 4.33"
+]
+},
+"003655-803222F40": {
+"score": 50.1,
+"why": [
+"number of payments received: 8",
+"share sent by credit card: nan",
+"hours between first and last payment: 81.83"
+]
+},
+"003698-80FEB2510": {
+"score": 53.5,
+"why": [
+"number of payments received: 6",
+"payments per payer: 3",
+"hours between first and last payment: 81.72"
+]
+},
+"0039556-80EEA9720": {
+"score": 46.7,
+"why": [
+"hours between first and last payment: 52.15",
+"share sent by credit card: nan",
+"largest payment received: 2,663.48"
+]
+},
+"00410-800BBBA60": {
+"score": 66.7,
+"why": [
+"payments per payer: 12",
+"number of payments received: 12",
+"share sent by credit card: nan"
+]
+},
+"004242-8019856D0": {
+"score": 99.9,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 0.50",
+"largest payment received: 15,428.39"
+]
+},
+"0043049-80FE11FA0": {
+"score": 99.5,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"largest payment received: 16,031.33",
+"payments per payer: 1"
+]
+},
+"004403-802CAE590": {
+"score": 49.8,
+"why": [
+"number of payments received: 14",
+"number of currencies used: 2",
+"largest payment sent: 10,525.28"
+]
+},
+"004403-802E2F970": {
+"score": 46.9,
+"why": [
+"share sent by bank transfer (ACH): 0.23",
+"share sent by cheque: 0.23",
+"number of different payers: 3"
+]
+},
+"004503-803753E00": {
+"score": 75.9,
+"why": [
+"payments per payer: 12",
+"largest payment sent: 8,907.84",
+"number of payments received: 12"
+]
+},
+"004503-80D8032E0": {
+"score": 55.3,
+"why": [
+"average payment received: 70.84",
+"payments per payer: 8",
+"number of payments received: 8"
+]
+},
+"004766-802E5A840": {
+"score": 62.2,
+"why": [
+"share sent by credit card: 0",
+"number of payments received: 23",
+"share received by bank transfer (ACH): 0.13"
+]
+},
+"00513-8007863C0": {
+"score": 76.3,
+"why": [
+"share sent by bank transfer (ACH): 0.08",
+"share sent by cheque: 0.31",
+"largest payment sent: 1,249,470.27"
+]
+},
+"005329-8022C7F00": {
+"score": 35.5,
+"why": [
+"largest payment sent: 6,509.66",
+"number of payments received: 8",
+"payments per payer: 8"
+]
+},
+"005464-80261A170": {
+"score": 92.4,
+"why": [
+"share received by bank transfer (ACH): 0.20",
+"payments per payer: 2.50",
+"largest payment received: 22,232.27"
+]
+},
+"006-80A1FB9F0": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 0.11"
+]
+},
+"006129-807809890": {
+"score": 99.1,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"share sent by credit card: 0"
+]
+},
+"006156-8098B1950": {
+"score": 45.2,
+"why": [
+"number of payments received: 13",
+"largest payment received: 1,249,470.27",
+"share sent by credit card: 0"
+]
+},
+"006276-80D551FF0": {
+"score": 100.0,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment received: 18,150.36"
+]
+},
+"006625-80BF6B600": {
+"score": 69.3,
+"why": [
+"number of payments received: 16",
+"number of different payers: 3",
+"share sent by credit card: nan"
+]
+},
+"00701-800A8E530": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"share sent by bank transfer (ACH): 1",
+"largest payment received: 18,888.26"
+]
+},
+"00701-801F61160": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share sent by bank transfer (ACH): 0.11"
+]
+},
+"007195-8085378A0": {
+"score": 43.2,
+"why": [
+"largest payment sent: 37,576.25",
+"number of payments received: 7",
+"share sent by credit card: 0"
+]
+},
+"00795-80DF04DD0": {
+"score": 60.5,
+"why": [
+"largest payment received: 14,982.37",
+"number of payments received: 12",
+"share received by bank transfer (ACH): 0.33"
+]
+},
+"008539-805566BB0": {
+"score": 99.9,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 14,506.73",
+"share received by bank transfer (ACH): 0.11"
+]
+},
+"008623-80CD9D4F0": {
+"score": 82.1,
+"why": [
+"share received by bank transfer (ACH): 0.09",
+"largest payment received: 14,842.68",
+"average payment received: 2,730.40"
+]
+},
+"00908-801A655B0": {
+"score": 99.8,
+"why": [
+"share received by bank transfer (ACH): 1",
+"largest payment received: 17,840.31",
+"number of different payers: 9"
+]
+},
+"00908-80419CF40": {
+"score": 100.0,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"number of currencies used: 2",
+"share received by bank transfer (ACH): 1"
+]
+},
+"009129-80FC8A9A0": {
+"score": 57.6,
+"why": [
+"share received by bank transfer (ACH): 0.19",
+"share sent by bank transfer (ACH): 0.20",
+"number of different payers: 3"
+]
+},
+"010-80018E990": {
+"score": 93.3,
+"why": [
+"number of currencies used: 2",
+"share sent by bank transfer (ACH): 0.17",
+"number of different payees: 9"
+]
+},
+"010-800199C60": {
+"score": 48.9,
+"why": [
+"share sent by bank transfer (ACH): 0.09",
+"payments to itself: 8",
+"largest payment sent: 67,623.48"
+]
+},
+"010-800216A80": {
+"score": 34.8,
+"why": [
+"number of payments received: 12",
+"number of currencies used: 2",
+"payments per payer: 12"
+]
+},
+"010-80040A220": {
+"score": 52.1,
+"why": [
+"share sent by bank transfer (ACH): 0.08",
+"largest payment sent: 6,143.82",
+"hours between first and last payment: 80.98"
+]
+},
+"010-801998160": {
+"score": 100.0,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment received: 19,189.53"
+]
+},
+"011-8001426D0": {
+"score": 96.8,
+"why": [
+"largest payment received: 17,011.45",
+"share received by bank transfer (ACH): 0.22",
+"number of different payers: 3"
+]
+},
+"011-80029D5F0": {
+"score": 91.8,
+"why": [
+"share sent by bank transfer (ACH): 0.25",
+"number of payments sent: 75",
+"share sent by cheque: 0.32"
+]
+},
+"011-80031A110": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 0.20"
+]
+},
+"011-800924EA0": {
+"score": 65.3,
+"why": [
+"payments per payer: 4.50",
+"number of payments received: 9",
+"share sent by cheque: 0.47"
+]
+},
+"011056-800742030": {
+"score": 66.5,
+"why": [
+"largest payment received: 18,395.03",
+"hours between first and last payment: 50.13",
+"number of payments received: 6"
+]
+},
+"0111121-812C24370": {
+"score": 54.9,
+"why": [
+"share received by bank transfer (ACH): 0.45",
+"number of payments received: 11",
+"share sent by credit card: nan"
+]
+},
+"0111312-8045732A0": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 5,435.44"
+]
+},
+"011157-8010D6C80": {
+"score": 63.8,
+"why": [
+"share sent by bank transfer (ACH): 0.14",
+"largest payment received: 51,564.62",
+"number of payments received: 13"
+]
+},
+"0112497-80549CF00": {
+"score": 99.5,
+"why": [
+"share received by bank transfer (ACH): 0.17",
+"largest payment received: 14,506.73",
+"payments per payer: 2"
+]
+},
+"0113779-805593540": {
+"score": 46.7,
+"why": [
+"payments per payer: 3.50",
+"hours between first and last payment: 68.52",
+"share sent by credit card: nan"
+]
+},
+"011405-80287B4F0": {
+"score": 42.1,
+"why": [
+"largest payment received: 8,529.40",
+"largest payment sent: 165,827.52",
+"payments per payer: 8"
+]
+},
+"0114590-805C0E8F0": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"largest payment received: 14,764.77",
+"payments per payer: 1"
+]
+},
+"011471-8016A8DE0": {
+"score": 98.9,
+"why": [
+"share received by bank transfer (ACH): 0.18",
+"largest payment sent: 14,982.37",
+"share sent by bank transfer (ACH): 0.09"
+]
+},
+"0115249-805ED9330": {
+"score": 97.0,
+"why": [
+"share received by bank transfer (ACH): 0.07",
+"largest payment received: 14,080.57",
+"number of different payers: 3"
+]
+},
+"0115656-80DCCF0D0": {
+"score": 36.5,
+"why": [
+"payments per payer: 8",
+"number of payments received: 8",
+"hours between first and last payment: 80.35"
+]
+},
+"0115678-8054624F0": {
+"score": 66.6,
+"why": [
+"number of payments received: 12",
+"largest payment received: 9,086.76",
+"hours between first and last payment: 49.47"
+]
+},
+"0116214-80625B770": {
+"score": 99.4,
+"why": [
+"largest payment received: 15,428.39",
+"share received by bank transfer (ACH): 0.17",
+"number of different payers: 3"
+]
+},
+"0116214-8063EFCD0": {
+"score": 82.5,
+"why": [
+"share received by bank transfer (ACH): 0.43",
+"payments per payer: 3.50",
+"total received: 30,279,272.67"
+]
+},
+"0116715-813ACCE50": {
+"score": 35.3,
+"why": [
+"number of payments received: 23",
+"average payment received: 46.58",
+"hours between first and last payment: 84.50"
+]
+},
+"0116843-80633DF30": {
+"score": 76.4,
+"why": [
+"share received by bank transfer (ACH): 0.09",
+"share sent by bank transfer (ACH): 0.25",
+"share sent by cheque: 0.25"
+]
+},
+"0116904-8066175F0": {
+"score": 75.0,
+"why": [
+"share received by bank transfer (ACH): 0.14",
+"largest payment sent: 9,794.14",
+"hours between first and last payment: 76.63"
+]
+},
+"0117435-806F97510": {
+"score": 40.5,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"largest payment received: 88,127.44",
+"share sent by credit card: nan"
+]
+},
+"0117733-8077B2270": {
+"score": 85.0,
+"why": [
+"number of different payers: 5",
+"share received by bank transfer (ACH): 0.15",
+"number of payments received: 20"
+]
+},
+"0117999-807764710": {
+"score": 80.0,
+"why": [
+"share sent by bank transfer (ACH): 0.44",
+"largest payment sent: 22,060.86",
+"hours between first and last payment: 51.48"
+]
+},
+"0118180-80701CC20": {
+"score": 53.9,
+"why": [
+"largest payment received: 9,794.14",
+"hours between first and last payment: 62.78",
+"share sent by credit card: nan"
+]
+},
+"011852-80C8BC8F0": {
+"score": 100.0,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment received: 19,707.31"
+]
+},
+"011904-8084903D0": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 0.20"
+]
+},
+"012-800146B60": {
+"score": 96.8,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"number of different payers: 3",
+"number of payments sent: 55"
+]
+},
+"012-80016E400": {
+"score": 29.3,
+"why": [
+"hours between first and last payment: 57.22",
+"number of payments received: 6",
+"payments per payer: 6"
+]
+},
+"012-800240F70": {
+"score": 98.5,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 0.14",
+"payments per payee: 2"
+]
+},
+"012-8002F5110": {
+"score": 90.4,
+"why": [
+"share received by bank transfer (ACH): 0.12",
+"largest payment received: 12,485.19",
+"hours between first and last payment: 53.87"
+]
+},
+"012-8002FC5B0": {
+"score": 89.9,
+"why": [
+"share received by bank transfer (ACH): 0.08",
+"number of different payers: 3",
+"number of different payees: 9"
+]
+},
+"012-80052AE20": {
+"score": 93.9,
+"why": [
+"share received by bank transfer (ACH): 0.20",
+"payments per payer: 2.50",
+"number of payments received: 5"
+]
+},
+"012-8010BB4D0": {
+"score": 98.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 0.25",
+"payments per payer: 1"
+]
+},
+"012-802686050": {
+"score": 91.5,
+"why": [
+"share received by bank transfer (ACH): 0.17",
+"number of different payers: 4",
+"number of payments received: 12"
+]
+},
+"0120691-811052D80": {
+"score": 47.8,
+"why": [
+"largest payment received: 10,175.25",
+"share sent by bank transfer (ACH): 0.50",
+"number of payments received: 31"
+]
+},
+"0122055-808361B30": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share sent by bank transfer (ACH): 0.13"
+]
+},
+"0123288-80934E9D0": {
+"score": 54.6,
+"why": [
+"number of payments received: 10",
+"payments per payer: 5",
+"hours between first and last payment: 68.67"
+]
+},
+"0123288-80C3B54A0": {
+"score": 98.8,
+"why": [
+"share received by bank transfer (ACH): 0.33",
+"payments per payer: 1.50",
+"share sent by bank transfer (ACH): 0.33"
+]
+},
+"012381-800DD7240": {
+"score": 57.2,
+"why": [
+"share sent by bank transfer (ACH): 0.21",
+"share received by bank transfer (ACH): 0.18",
+"share sent by cheque: 0.30"
+]
+},
+"0124368-80DE83110": {
+"score": 51.3,
+"why": [
+"largest payment received: 37,576.25",
+"payments per payer: 3.50",
+"number of payments received: 7"
+]
+},
+"0125645-809DAE060": {
+"score": 99.9,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 8,457.26",
+"share received by bank transfer (ACH): 0.23"
+]
+},
+"0128121-80D11E760": {
+"score": 73.1,
+"why": [
+"largest payment received: 17,497.38",
+"share sent by bank transfer (ACH): 0.50",
+"average payment received: 2,282.65"
+]
+},
+"01292-800473820": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"largest payment received: 9,863.48",
+"share sent by bank transfer (ACH): 0.10"
+]
+},
+"01292-80AE68D00": {
+"score": 99.5,
+"why": [
+"share received by bank transfer (ACH): 1",
+"number of different payers: 12",
+"largest payment received: 21,254.73"
+]
+},
+"012963-801ED0D60": {
+"score": 61.8,
+"why": [
+"share received by bank transfer (ACH): 0.12",
+"largest payment sent: 6,947.43",
+"hours between first and last payment: 69.63"
+]
+},
+"013057-8080B4A60": {
+"score": 98.7,
+"why": [
+"share received by bank transfer (ACH): 1",
+"payments per payer: 1",
+"total received: 79,665,580.48"
+]
+},
+"013083-809B07650": {
+"score": 59.4,
+"why": [
+"share sent by bank transfer (ACH): 0.22",
+"number of currencies used: 2",
+"largest payment sent: 20,304.09"
+]
+},
+"0131928-80C228580": {
+"score": 63.0,
+"why": [
+"number of payments received: 13",
+"number of different payers: 3",
+"largest payment received: 31,215.65"
+]
+},
+"013264-8022CFEB0": {
+"score": 97.0,
+"why": [
+"largest payment sent: 14,842.68",
+"share sent by bank transfer (ACH): 0.50",
+"share received by bank transfer (ACH): 0.14"
+]
+},
+"013265-8027903D0": {
+"score": 59.7,
+"why": [
+"largest payment received: 11,419.91",
+"total received: 12,124.07",
+"hours between first and last payment: 68.85"
+]
+},
+"01362-8001C47A0": {
+"score": 75.9,
+"why": [
+"largest payment sent: 29,346,021.77",
+"total sent: 128,527,980.34",
+"share sent by bank transfer (ACH): 0.07"
+]
+},
+"0137218-80E94C830": {
+"score": 73.2,
+"why": [
+"share received by bank transfer (ACH): 0.16",
+"number of different payers: 3",
+"share sent by bank transfer (ACH): 0.50"
+]
+},
+"0137766-8101F1DD0": {
+"score": 85.6,
+"why": [
+"share received by bank transfer (ACH): 0.23",
+"number of different payers: 3",
+"share sent by bank transfer (ACH): 0.20"
+]
+},
+"0137897-8115F3F20": {
+"score": 62.0,
+"why": [
+"average payment received: 79.04",
+"hours between first and last payment: 84.05",
+"payments per payer: 8"
+]
+},
+"0138105-8123BDFA0": {
+"score": 55.7,
+"why": [
+"payments per payer: 6",
+"number of payments received: 6",
+"average payment received: 128.04"
+]
+},
+"0138349-80E421B20": {
+"score": 29.0,
+"why": [
+"hours between first and last payment: 69.38",
+"share sent by credit card: nan",
+"number of payments received: 4"
+]
+},
+"013862-81161F5B0": {
+"score": 32.1,
+"why": [
+"share sent by credit card: nan",
+"number of payments received: 12",
+"hours between first and last payment: 73.17"
+]
+},
+"0139298-80E966360": {
+"score": 78.6,
+"why": [
+"share sent by bank transfer (ACH): 0.14",
+"hours between first and last payment: 65.53",
+"largest payment sent: 63,075.91"
+]
+},
+"014011-802124AB0": {
+"score": 53.0,
+"why": [
+"largest payment received: 15,787.06",
+"total received: 15,787.06",
+"payments per payer: 1"
+]
+},
+"014433-809E8D930": {
+"score": 58.4,
+"why": [
+"payments per payer: 6",
+"number of payments received: 6",
+"largest payment received: 3,012.80"
+]
+},
+"014663-801B2F580": {
+"score": 58.5,
+"why": [
+"number of payments received: 18",
+"hours between first and last payment: 59.65",
+"share sent by credit card: nan"
+]
+},
+"014663-80555D5F0": {
+"score": 69.3,
+"why": [
+"share sent by bank transfer (ACH): 0.10",
+"share sent by cheque: 0.30",
+"largest payment sent: 437,419.38"
+]
+},
+"0147267-813D46240": {
+"score": 54.9,
+"why": [
+"payments per payer: 4.50",
+"number of payments received: 9",
+"hours between first and last payment: 73.87"
+]
+},
+"01490-8002BCF50": {
+"score": 89.3,
+"why": [
+"share received by bank transfer (ACH): 0.08",
+"number of different payers: 4",
+"share sent by credit card: 0.38"
+]
+},
+"01490-8018B5A10": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share received by bank transfer (ACH): 0.50"
+]
+},
+"01502-8015936C0": {
+"score": 100.0,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment received: 16,311.21"
+]
+},
+"01522-8002DFFE0": {
+"score": 80.6,
+"why": [
+"largest payment received: 10,935.43",
+"share sent by bank transfer (ACH): 0.06",
+"number of payments sent: 62"
+]
+},
+"01522-8004F28D0": {
+"score": 59.7,
+"why": [
+"share sent by bank transfer (ACH): 0.13",
+"number of different payers: 3",
+"largest payment sent: 135,074.99"
+]
+},
+"01547-8006BFA70": {
+"score": 71.4,
+"why": [
+"share sent by bank transfer (ACH): 0.19",
+"share sent by cheque: 0.30",
+"number of payments sent: 37"
+]
+},
+"01547-801C95950": {
+"score": 96.4,
+"why": [
+"share received by bank transfer (ACH): 0.28",
+"largest payment received: 17,620.22",
+"number of different payers: 6"
+]
+},
+"01547-801D33F90": {
+"score": 98.5,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 0.40",
+"largest payment received: 16,761.06"
+]
+},
+"015863-807D147A0": {
+"score": 97.8,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"share sent by credit card: 0"
+]
+},
+"01588-801F72240": {
+"score": 59.4,
+"why": [
+"share sent by bank transfer (ACH): 0.08",
+"share sent by cheque: 0.28",
+"largest payment sent: 10,165,842.67"
+]
+},
+"016011-807991820": {
+"score": 63.3,
+"why": [
+"number of payments received: 10",
+"number of different payers: 3",
+"payments per payer: 3.33"
+]
+},
+"016136-80A5EC8A0": {
+"score": 74.4,
+"why": [
+"share sent by bank transfer (ACH): 0.50",
+"share sent by cheque: 0.21",
+"number of payments received: 14"
+]
+},
+"016163-805A67A70": {
+"score": 78.4,
+"why": [
+"share received by bank transfer (ACH): 0.40",
+"share sent by bank transfer (ACH): 0.19",
+"largest payment sent: 1,914,880.92"
+]
+},
+"016586-805B50FB0": {
+"score": 99.9,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 7,447.34",
+"share received by bank transfer (ACH): 0.20"
+]
+},
+"01674-80055FEA0": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"largest payment received: 15,892.42",
+"payments per payer: 1"
+]
+},
+"016871-80B6922B0": {
+"score": 46.9,
+"why": [
+"hours between first and last payment: 61.68",
+"share sent by credit card: nan",
+"number of payments received: 8"
+]
+},
+"018067-80467E970": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"share sent by bank transfer (ACH): 0.20",
+"payments to itself: 1"
+]
+},
+"018549-8066C70E0": {
+"score": 100.0,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment received: 17,620.22"
+]
+},
+"019-80909EC50": {
+"score": 74.9,
+"why": [
+"share sent by bank transfer (ACH): 0.15",
+"share sent to other banks: 0.83",
+"largest payment sent: 743,371.28"
+]
+},
+"019-80963D200": {
+"score": 98.7,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"payments per payer: 1",
+"largest payment received: 8,457.26"
+]
+},
+"019023-805067660": {
+"score": 100.0,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 1",
+"largest payment sent: 7,447.35"
+]
+},
+"019593-80CACB760": {
+"score": 57.6,
+"why": [
+"number of payments received: 11",
+"hours between first and last payment: 56.32",
+"share sent by credit card: nan"
+]
+},
+"020-800120A50": {
+"score": 95.7,
+"why": [
+"share received by bank transfer (ACH): 1",
+"payments per payer: 2",
+"total received: 1,707.75"
+]
+},
+"020-8001B7DB0": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share sent by bank transfer (ACH): 0.10"
+]
+},
+"020-801D34300": {
+"score": 65.6,
+"why": [
+"share received by bank transfer (ACH): 0.10",
+"share sent by bank transfer (ACH): 0.33",
+"share sent by credit card: 0"
+]
+},
+"020-802A246F0": {
+"score": 39.9,
+"why": [
+"hours between first and last payment: 51.25",
+"largest payment received: 86,172.97",
+"number of payments received: 8"
+]
+},
+"020-803573970": {
+"score": 60.6,
+"why": [
+"number of payments received: 14",
+"hours between first and last payment: 80.47",
+"share sent by credit card: nan"
+]
+},
+"0210261-80C48F890": {
+"score": 100.0,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 14,080.57",
+"share received by bank transfer (ACH): 0.42"
+]
+},
+"0211050-8044012F0": {
+"score": 59.5,
+"why": [
+"number of payments received: 10",
+"number of different payers: 3",
+"hours between first and last payment: 56.28"
+]
+},
+"0213-8090D1640": {
+"score": 56.2,
+"why": [
+"share sent by bank transfer (ACH): 0.24",
+"share sent by cheque: 0.29",
+"average payment sent: 107.24"
+]
+},
+"0213-80922AC70": {
+"score": 25.2,
+"why": [
+"payments per payer: 3",
+"share sent by credit card: nan",
+"largest payment received: 278,505.94"
+]
+},
+"0214-808AF0350": {
+"score": 63.4,
+"why": [
+"largest payment received: 13,178.15",
+"largest payment sent: 278,505.94",
+"share sent by cheque: 0.33"
+]
+},
+"0214-80C1ED8D0": {
+"score": 25.4,
+"why": [
+"number of payments received: 12",
+"share sent by credit card: nan",
+"hours between first and last payment: 70.55"
+]
+},
+"0215242-80ABEE230": {
+"score": 68.2,
+"why": [
+"number of payments received: 16",
+"largest payment received: 18,429.96",
+"share sent by credit card: nan"
+]
+},
+"021575-80C669AA0": {
+"score": 40.5,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"hours between first and last payment: 69.67",
+"share sent by credit card: nan"
+]
+},
+"0215897-80B0A4D40": {
+"score": 98.2,
+"why": [
+"share received by bank transfer (ACH): 0.94",
+"number of different payers: 16",
+"payments per payer: 1"
+]
+},
+"0215897-80D952950": {
+"score": 89.0,
+"why": [
+"share received by bank transfer (ACH): 0.08",
+"number of different payers: 3",
+"number of payments received: 13"
+]
+},
+"021749-800EB9760": {
+"score": 69.0,
+"why": [
+"share sent by bank transfer (ACH): 0.09",
+"share sent by credit card: 0.41",
+"largest payment sent: 569,754.76"
+]
+},
+"021749-80B66A3D0": {
+"score": 67.0,
+"why": [
+"number of payments received: 14",
+"hours between first and last payment: 77.13",
+"payments per payer: 7"
+]
+},
+"022-800068180": {
+"score": 99.6,
+"why": [
+"share received by bank transfer (ACH): 1",
+"payments per payer: 1",
+"largest payment received: 5,813.02"
+]
+},
+"022-8000EFAA0": {
+"score": 95.8,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"share sent by bank transfer (ACH): 1",
+"payments per payer: 1"
+]
+},
+"022-8001BD460": {
+"score": 93.2,
+"why": [
+"share received by bank transfer (ACH): 0.11",
+"number of different payees: 10",
+"number of payments sent: 66"
+]
+},
+"022-8002FA330": {
+"score": 59.3,
+"why": [
+"share sent by bank transfer (ACH): 0.30",
+"hours between first and last payment: 88.20",
+"largest payment sent: 766,072.79"
+]
+},
+"022-80D5187C0": {
+"score": 34.5,
+"why": [
+"share sent by bank transfer (ACH): 0.25",
+"largest payment sent: 10,175.25",
+"share sent by cheque: 0.25"
+]
+},
+"0220271-81293BE10": {
+"score": 54.2,
+"why": [
+"hours between first and last payment: 85.92",
+"share sent by credit card: nan",
+"number of payments received: 8"
+]
+},
+"0221279-807FE16D0": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"largest payment received: 16,118.03",
+"payments per payer: 1"
+]
+},
+"0221332-80B37DF00": {
+"score": 40.9,
+"why": [
+"number of payments received: 11",
+"share sent by credit card: nan",
+"share received by bank transfer (ACH): 0.27"
+]
+},
+"022205-801A4DCF0": {
+"score": 97.5,
+"why": [
+"share received by bank transfer (ACH): 0.07",
+"largest payment received: 16,781.37",
+"largest payment sent: 15,892.42"
+]
+},
+"022205-80B491440": {
+"score": 87.7,
+"why": [
+"share received by bank transfer (ACH): 0.12",
+"number of different payers: 3",
+"payments per payer: 2.67"
+]
+},
+"0222363-80BED30D0": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 6,420.17"
+]
+},
+"0222819-808E2DDF0": {
+"score": 98.3,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"share sent by credit card: 0"
+]
+},
+"0225263-80B0A4D90": {
+"score": 92.8,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"share sent by cheque: 0",
+"share received by bank transfer (ACH): 0.50"
+]
+},
+"022758-80120E220": {
+"score": 62.2,
+"why": [
+"payments per payer: 6",
+"share sent by credit card: 0",
+"number of payments received: 6"
+]
+},
+"022828-80104ABA0": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 6,741.71"
+]
+},
+"023-8000EC7E0": {
+"score": 91.4,
+"why": [
+"share received by bank transfer (ACH): 0.10",
+"number of different payers: 3",
+"largest payment sent: 18,395.03"
+]
+},
+"023-8001023B0": {
+"score": 44.5,
+"why": [
+"share sent by bank transfer (ACH): 0.09",
+"share received by bank transfer (ACH): 0.18",
+"largest payment sent: 354,450.26"
+]
+},
+"023-800A12130": {
+"score": 73.3,
+"why": [
+"share sent by bank transfer (ACH): 0.07",
+"hours between first and last payment: 87.75",
+"number of payments received: 12"
+]
+},
+"0231706-80DD5E610": {
+"score": 99.8,
+"why": [
+"share received by bank transfer (ACH): 1",
+"largest payment received: 16,379.03",
+"total received: 18,150.88"
+]
+},
+"0234347-810B3C320": {
+"score": 45.5,
+"why": [
+"number of payments received: 15",
+"hours between first and last payment: 68.20",
+"share sent by credit card: nan"
+]
+},
+"023537-802929810": {
+"score": 99.9,
+"why": [
+"share received by bank transfer (ACH): 1",
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 7,697.08"
+]
+},
+"0236710-80DDE5FE0": {
+"score": 56.4,
+"why": [
+"largest payment received: 18,573.65",
+"number of payments received: 10",
+"payments per payer: 5"
+]
+},
+"023691-80180DFD0": {
+"score": 78.7,
+"why": [
+"share sent by bank transfer (ACH): 0.25",
+"number of payments received: 13",
+"number of payments sent: 24"
+]
+},
+"023691-802F22540": {
+"score": 69.7,
+"why": [
+"share sent by bank transfer (ACH): 0.21",
+"share received by bank transfer (ACH): 0.20",
+"largest payment sent: 8,375.69"
+]
+},
+"0238473-8118B4EF0": {
+"score": 70.4,
+"why": [
+"number of payments received: 12",
+"largest payment received: 6,209.50",
+"hours between first and last payment: 54.62"
+]
+},
+"0238845-80E8666D0": {
+"score": 100.0,
+"why": [
+"number of currencies used: 2",
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 0.50"
+]
+},
+"0238845-80F540750": {
+"score": 99.8,
+"why": [
+"share received by bank transfer (ACH): 1",
+"largest payment received: 18,595.03",
+"total received: 19,263.15"
+]
+},
+"023885-80364F050": {
+"score": 68.5,
+"why": [
+"number of payments received: 17",
+"largest payment sent: 19,710",
+"average payment received: 92.24"
+]
+},
+"023885-807049450": {
+"score": 93.5,
+"why": [
+"share received by bank transfer (ACH): 0.50",
+"payments per payer: 1",
+"largest payment received: 3,412.19"
+]
+},
+"0239453-80E57ABE0": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share sent by bank transfer (ACH): 0.06"
+]
+},
+"0239453-80F13E930": {
+"score": 33.8,
+"why": [
+"share sent by bank transfer (ACH): 0.50",
+"share received by bank transfer (ACH): 0.50",
+"average payment received: 110.44"
+]
+},
+"0239604-80E62A630": {
+"score": 100.0,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 10,068.92",
+"share received by bank transfer (ACH): 0.07"
+]
+},
+"0240774-80F3AFA50": {
+"score": 54.4,
+"why": [
+"share received by bank transfer (ACH): 0.44",
+"hours between first and last payment: 64.20",
+"share sent by credit card: nan"
+]
+},
+"0240971-80EEC7720": {
+"score": 99.9,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 6,296.82",
+"share received by bank transfer (ACH): 0.18"
+]
+},
+"0241686-810447220": {
+"score": 36.1,
+"why": [
+"payments per payer: 3",
+"number of payments received: 6",
+"hours between first and last payment: 87.10"
+]
+},
+"0248975-8136051D0": {
+"score": 44.4,
+"why": [
+"payments per payer: 6",
+"number of payments received: 6",
+"share sent by credit card: nan"
+]
+},
+"025637-804E2C780": {
+"score": 65.8,
+"why": [
+"share sent by bank transfer (ACH): 0.33",
+"largest payment received: 14,123.96",
+"share sent by credit card: 0"
+]
+},
+"025637-808FC9C70": {
+"score": 92.4,
+"why": [
+"largest payment sent: 16,479.04",
+"number of different payers: 3",
+"share received by bank transfer (ACH): 0.24"
+]
+},
+"02591-800285630": {
+"score": 67.8,
+"why": [
+"number of payments received: 10",
+"hours between first and last payment: 73.20",
+"payments per payer: 5"
+]
+},
+"02591-8005692B0": {
+"score": 56.7,
+"why": [
+"largest payment received: 3,076.83",
+"share sent by credit card: nan",
+"number of payments received: 8"
+]
+},
+"02591-80096F760": {
+"score": 92.2,
+"why": [
+"share received by bank transfer (ACH): 0.14",
+"largest payment sent: 8,940",
+"share sent by credit card: 0.43"
+]
+},
+"02591-801F00450": {
+"score": 43.7,
+"why": [
+"share received by bank transfer (ACH): 0.20",
+"number of payments received: 15",
+"largest payment received: 97,238.67"
+]
+},
+"025981-802E88D30": {
+"score": 55.7,
+"why": [
+"share received by bank transfer (ACH): 0.10",
+"largest payment sent: 13,596.14",
+"share sent by bank transfer (ACH): 0.17"
+]
+},
+"026580-805072C40": {
+"score": 49.5,
+"why": [
+"hours between first and last payment: 50.58",
+"payments per payer: 6",
+"number of payments received: 6"
+]
+},
+"027-80CB6D3A0": {
+"score": 28.6,
+"why": [
+"payments per payer: 3",
+"hours between first and last payment: 58.45",
+"share sent by credit card: nan"
+]
+},
+"02843-80FBDD530": {
+"score": 100.0,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"largest payment sent: 15,094.27",
+"share received by bank transfer (ACH): 0.12"
+]
+},
+"029069-807CD84A0": {
+"score": 99.9,
+"why": [
+"number of currencies used: 2",
+"payments to itself: 1",
+"share received by bank transfer (ACH): 0.11"
+]
+},
+"029089-811A33710": {
+"score": 84.5,
+"why": [
+"share received by bank transfer (ACH): 0.06",
+"number of different payers: 3",
+"number of payments received: 18"
+]
+},
+"029685-80D1F9610": {
+"score": 34.2,
+"why": [
+"number of payments received: 16",
+"average payment received: 47.76",
+"total received: 764.16"
+]
+},
+"029685-80F576BB0": {
+"score": 100.0,
+"why": [
+"share sent by bank transfer (ACH): 1",
+"share received by bank transfer (ACH): 0.53",
+"number of currencies used: 2"
+]
+}
+}
+}
