@@ -9,6 +9,7 @@ from .money import Tx
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "ibm"
 DB = DATA / "tx.duckdb"
+SAMPLE = Path(__file__).resolve().parent.parent / "models" / "ibm_sample"      # the small extract made by sample.py
 # IBM's main period is 1-10 September 2022. Later rows are mostly laundering (655 of 1,108),
 # so keeping them would make any model look better than it is.
 LAST_DAY = "2022-09-11"
@@ -34,6 +35,12 @@ def build():
 
 def connect():
     return duckdb.connect(str(DB), read_only=True)
+
+
+def connect_sample():
+    con = duckdb.connect()
+    con.execute(f"create table tx as select * from '{SAMPLE}.parquet' order by id")
+    return con
 
 
 def patterns():

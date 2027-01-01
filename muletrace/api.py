@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from . import ibm
 from .agents import start, urgency, victim_names
-from .banks import COMPLAINTS, HOLD_SCORE, REASONS, SOURCES, TYPES, DemoBank, IbmBank
+from .banks import COMPLAINTS, HOLD_SCORE, REASONS, SOURCES, TYPES, DemoBank, IbmBank, IbmSample
 from .brain import CONNECTOR, Brain, saved
 from .money import follow
 
@@ -30,12 +30,15 @@ PUBLIC = os.environ.get("MULETRACE_PUBLIC") == "1"      # the online demo: share
 LIVE = not PUBLIC and CONNECTOR.exists()                # live answers need the private connector script
 
 
-def bank(name):
+def bank(name, live=False):
+    """IBM cases use the small extract. Only live AI needs the full data, because it may open accounts the extract does not have."""
+    if name == "ibm" and live:
+        if not ibm.DB.exists():
+            raise HTTPException(404, "Live AI on an IBM case needs the full IBM data. README.md explains how to add it. Rules only works without it.")
+        name = "ibm-full"
     with LOCK:
         if name not in BANKS:
-            if not ibm.DB.exists():
-                raise HTTPException(404, "The IBM data is not on this computer yet. README.md explains how to add it. The demo bank works without it.")
-            BANKS[name] = IbmBank()
+            BANKS[name] = {"ibm": IbmSample, "ibm-full": IbmBank}[name]()
     return BANKS[name]
 
 
@@ -46,7 +49,7 @@ class Complaint(BaseModel):
     reason: Literal["app_fraud", "unauthorised", "takeover", "mule", "other"] = "other"
 
 class NewRun(BaseModel):
-    bank: str = "demo"
+    bank: Literal["demo", "ibm"] = "demo"
     case: str = Field(pattern=r"^[A-Za-z0-9-]{1,40}$")
     complaint: Complaint | None = None
     challenger: bool = True
@@ -67,7 +70,7 @@ class Recipe(NewRun):
 def about():
     """What this copy of MuleTrace can offer, so the screen shows only what works."""
     s = saved()
-    return {"ibm": ibm.DB.exists(), "live": LIVE, "types": TYPES, "sources": SOURCES, "reasons": REASONS, "public": PUBLIC, "recorded": s["date"], "hold_score": HOLD_SCORE}
+    return {"live": LIVE, "ibm_live": LIVE and ibm.DB.exists(), "types": TYPES, "sources": SOURCES, "reasons": REASONS, "public": PUBLIC, "recorded": s["date"], "hold_score": HOLD_SCORE}
 
 
 @app.get("/results")
@@ -78,7 +81,7 @@ def results():
 
 
 @app.get("/cases")
-def cases(source: str = "demo"):
+def cases(source: Literal["demo", "ibm"] = "demo"):
     """Triage in action: the most urgent complaint comes first."""
     rows = [{**c, "urgency": urgency(c)} for c in bank(source).complaints()]
     return sorted(rows, key=lambda c: -c["urgency"]["points"])
@@ -126,9 +129,9 @@ def work(run, feed):
 
 
 def launch(r, rid, wait):
-    brain = Brain({"recorded": "recorded", "live": "offline" if PUBLIC or not LIVE else "live", "rules": "offline"}[r.brain])
+    brain = Brain({"recorded": "recorded" if r.bank == "demo" else "offline", "live": "offline" if PUBLIC or not LIVE else "live", "rules": "offline"}[r.brain])
     try:
-        team, graph, first, cfg = start(bank(r.bank), brain, complaint(r), r.challenger)
+        team, graph, first, cfg = start(bank(r.bank, brain.mode == "live"), brain, complaint(r), r.challenger)
     except StopIteration:
         raise HTTPException(404, "No such case.")
     run = {"team": team, "graph": graph, "cfg": cfg, "bank": r.bank, "brain": brain, "state": first, "status": "working", "seconds": 0.0, "ask": r}
@@ -166,7 +169,7 @@ def version(rid, run):
 
 def same_every_time(r):
     """Rules and saved answers give the same result each time. A live model does not."""
-    return r.bank == "demo" and r.brain != "live" and (r.complaint is not None or any(c["id"] == r.case for c in COMPLAINTS))
+    return r.brain != "live" and (r.complaint is not None or any(c["id"] == r.case for c in bank(r.bank).complaints()))
 
 
 @app.post("/runs")

@@ -4,6 +4,7 @@ outgoing(), history(), profile(), scores(), complaints().
 DemoBank: a small made-up Indian bank with names, bills and phones. Every person is fictional.
 IbmBank:  IBM's synthetic data, 4.9 million transactions. No profiles, only transactions.
 """
+import json
 from collections import Counter
 from datetime import datetime, timedelta
 
@@ -234,7 +235,6 @@ class DemoBank:
 
 class IbmBank:
     name, currency = "IBM test data", "$"
-    PICKS = None
 
     def __init__(self):
         self.con = ibm.connect()
@@ -255,12 +255,7 @@ class IbmBank:
                 "victims": [x.id for x in c["victims"]], "victim_txs": c["victims"]}
 
     def complaints(self):
-        picks, kinds = [], set()
-        for c in self.all_cases():          # the first case of each pattern type
-            if c["kind"] not in kinds:
-                kinds.add(c["kind"])
-                picks.append({k: v for k, v in self._view(c).items() if k != "victim_txs"})
-        return picks
+        return [{k: v for k, v in self._view(c).items() if k != "victim_txs"} for c in self.all_cases()]
 
     def case(self, cid):
         return self._view(next(c for c in self.all_cases() if c["id"] == cid))
@@ -285,10 +280,25 @@ class IbmBank:
     def history(self, account, before):
         payers, n = self.cur().execute("select count(distinct src), count(*) from tx where dst=? and src<>dst and ts<?", [account, before]).fetchone()
         payees = self.cur().execute("select count(distinct dst) from tx where src=? and src<>dst and ts<?", [account, before]).fetchone()[0]
-        ids = self.cur().execute("select id from tx where dst=? and src<>dst and ts<? order by ts desc limit 3", [account, before]).fetchall()
+        ids = self.cur().execute("select id from tx where dst=? and src<>dst and ts<? order by ts desc, id desc limit 3", [account, before]).fetchall()
         return {"payers": payers, "payees": payees, "payments_in": n, "quick_pass": [], "sample": [f"T{i[0]}" for i in ids], "payer_counts": {}}
 
     def scores(self, accounts, trail, now):
         from .score import score_ibm
         got = score_ibm(self.cur(), accounts, datetime(2022, 9, 11))
         return {a: got.get(a, {"score": 0, "why": []}) for a in accounts}
+
+
+class IbmSample(IbmBank):
+    """The same bank, but from the small extract that comes with the code. The scores were calculated earlier by the same model."""
+
+    def __init__(self):
+        self.con = ibm.connect_sample()
+        d = json.loads(ibm.SAMPLE.with_suffix(".json").read_text())
+        self.saved = d["scores"]
+        get = lambda i: ibm.tx(self.con.execute("select id,ts,src,dst,usd,mode from tx where id=?", [int(i[1:])]).fetchone())
+        self._cases = [{"id": c["id"], "kind": c["kind"], "start": datetime.fromisoformat(c["start"]), "end": datetime.fromisoformat(c["end"]),
+                        "victims": [get(i) for i in c["victims"]], "links": [get(i) for i in c["links"]]} for c in d["cases"]]
+
+    def scores(self, accounts, trail, now):
+        return {a: self.saved.get(a, {"score": 0, "why": []}) for a in accounts}
