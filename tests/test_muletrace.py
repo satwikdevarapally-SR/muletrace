@@ -222,3 +222,22 @@ def test_evidence_hides_account_numbers_and_victims():
     rid = c.post("/runs", json={"case": "CASE-1", "brain": "rules"}).json()["run"]
     text = c.get(f"/runs/{rid}/evidence/T101").text + c.get(f"/runs/{rid}/evidence/PRF-D").text
     assert "Anil" not in text and "50101590" not in text and "ending 1590" in text and "Karan Joshi" in text
+
+
+def test_ibm_cases_work_from_the_small_extract_and_can_be_rebuilt():
+    from fastapi.testclient import TestClient
+    from muletrace import api
+    c = TestClient(api.app)
+    rows = c.get("/cases?source=ibm").json()
+    assert len(rows) == 13 and all(r["id"].startswith("IBM-") for r in rows)
+    for r in rows:
+        rid = c.post("/runs", json={"bank": "ibm", "case": r["id"]}).json()["run"]
+        v = c.get(f"/runs/{rid}").json()
+        assert v["status"] == "waiting" and v["accounts"] and all(a["score"] is not None for a in v["accounts"] if not a["cash"])
+        done = c.post(f"/runs/{rid}/decide", json={"action": "approve", "amounts": {h["account"]: h["amount"] for h in v["holds"]}}).json()["run"]
+        api.RUNS.clear()                                    # another server, which has never seen this case
+        again = c.get(f"/runs/{done}").json()
+        assert again["decision"]["holds"] == v["holds"] and again["version"] == v["version"]
+        a = c.get(f"/runs/{done}/answer").json()
+        assert 0 <= a["found"] <= a["links"] and a["links"] >= 2
+    assert c.get("/cases?source=other").status_code == 422
