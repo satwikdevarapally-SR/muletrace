@@ -130,7 +130,7 @@ def test_networkx_finds_money_that_comes_back():
 
 
 def test_saved_answers_cover_every_demo_case_and_change_no_amount():
-    for case in ("CASE-1", "CASE-2", "CASE-3"):
+    for case in ("CASE-1", "CASE-2", "CASE-3", "CASE-4", "CASE-5"):
         for challenger in (True, False):
             b = Brain("recorded")
             team, *_, s = run(case, challenger, b)
@@ -160,13 +160,65 @@ def test_an_open_case_survives_a_new_server():
     assert c.post("/runs", json={"case": "NOPE"}).status_code == 404
 
 
-def test_online_visitors_cannot_add_complaints_or_use_live_ai(monkeypatch):
+def test_online_visitors_store_nothing_and_cannot_use_live_ai(monkeypatch):
     from fastapi.testclient import TestClient
     from muletrace import api
     monkeypatch.setattr(api, "PUBLIC", True)
     c = TestClient(api.app)
     before = c.get("/cases").json()
-    assert c.post("/cases", json={"transactions": ["T101"], "story": "x"}).status_code == 403
-    assert c.get("/cases").json() == before
+    assert c.post("/check", json={"case": "REG-1", "complaint": {"payments": ["T701"], "received": "2027-01-01T12:00"}}).status_code == 200
+    assert c.post("/cases", json={}).status_code == 405 and c.get("/cases").json() == before
     rid = c.post("/runs", json={"case": "CASE-1", "brain": "live"}).json()["run"]
     assert api.RUNS[rid]["brain"].mode == "offline"
+
+
+def test_a_registered_complaint_is_investigated_and_survives_a_new_server():
+    from fastapi.testclient import TestClient
+    from muletrace import api
+    c = TestClient(api.app)
+    new = {"case": "REG-1", "brain": "recorded", "complaint": {"payments": ["T701", "T702"], "received": "2027-01-01T11:30", "reason": "takeover"}}
+    seen = c.post("/check", json=new).json()
+    assert seen["loss"] == 120000 and seen["title"] == "Account takeover"
+    rid = c.post("/runs", json=new).json()["run"]
+    v = c.get(f"/runs/{rid}").json()
+    assert sum(h["amount"] for h in v["holds"]) == 100000 and v["failures"] == 0 and v["calls"]
+    api.RUNS.clear()
+    done = c.post(f"/runs/{rid}/decide", json={"action": "approve"}).json()["run"]
+    api.RUNS.clear()
+    d = c.get(f"/runs/{done}").json()
+    assert d["status"] == "done" and d["version"] == v["version"] and d["case"] == "REG-1"
+
+
+@pytest.mark.parametrize("bad", [{"payments": [], "received": "2027-01-01T12:00"}, {"payments": ["T999"], "received": "2027-01-01T12:00"},
+                                 {"payments": ["T701"], "received": "2027-01-01T08:00"}, {"payments": ["T701"], "received": "soon"}])
+def test_a_wrong_complaint_is_refused(bad):
+    from fastapi.testclient import TestClient
+    from muletrace import api
+    c = TestClient(api.app)
+    for path in ("/check", "/runs"):
+        assert c.post(path, json={"case": "REG-1", "complaint": bad}).status_code == 422
+    assert c.post("/runs", json={"case": "<b>", "complaint": {"payments": ["T701"], "received": "2027-01-01T12:00"}}).status_code == 422
+
+
+def test_an_alert_finds_the_circle_and_a_referral_defends_the_travel_agency():
+    *_, s = run("CASE-4")
+    assert sum(h["amount"] for h in s["holds"]) == 147000
+    assert any("round in a circle: A to B to C and back to A" in x["text"] for x in s["report"]["claims"])
+    *_, s = run("CASE-5")
+    assert {h["code"]: h["amount"] for h in s["holds"]} == {"B": 15000, "C": 80000, "E": 95000}
+    assert "D" in {h["code"] for h in run("CASE-5", challenger=False)[3]["holds"]}
+
+
+def test_two_payments_from_one_customer_are_one_victim():
+    bank = DemoBank()
+    team, g, first, cfg = start(bank, Brain("offline"), bank.registered("REG-1", ["T701", "T702"], datetime(2027, 1, 1, 18)))
+    assert {v for h in g.invoke(first, cfg)["holds"] for v in h["by_victim"]} == {"Victim 1"}
+
+
+def test_evidence_hides_account_numbers_and_victims():
+    from fastapi.testclient import TestClient
+    from muletrace import api
+    c = TestClient(api.app)
+    rid = c.post("/runs", json={"case": "CASE-1", "brain": "rules"}).json()["run"]
+    text = c.get(f"/runs/{rid}/evidence/T101").text + c.get(f"/runs/{rid}/evidence/PRF-D").text
+    assert "Anil" not in text and "50101590" not in text and "ending 1590" in text and "Karan Joshi" in text
