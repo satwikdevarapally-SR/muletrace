@@ -158,3 +158,15 @@ def test_an_open_case_survives_a_new_server():
     assert c.post(f"/runs/{done}/decide", json={"action": "approve"}).status_code == 409
     assert [c.get(f"/runs/{x}").status_code for x in ("r-abc", "r-%%%", "nope")] == [404] * 3
     assert c.post("/runs", json={"case": "NOPE"}).status_code == 404
+
+
+def test_online_visitors_cannot_add_complaints_or_use_live_claude(monkeypatch):
+    from fastapi.testclient import TestClient
+    from muletrace import api
+    monkeypatch.setattr(api, "PUBLIC", True)
+    c = TestClient(api.app)
+    before = c.get("/cases").json()
+    assert c.post("/cases", json={"transactions": ["T101"], "story": "x"}).status_code == 403
+    assert c.get("/cases").json() == before
+    rid = c.post("/runs", json={"case": "CASE-1", "brain": "live"}).json()["run"]
+    assert api.RUNS[rid]["brain"].mode == "offline"
