@@ -93,7 +93,9 @@ def train():
     res = {"train_accounts": int(len(fit)), "test_accounts": int(len(te)), "test_bad_accounts": int(te.bad.sum()),
            "base_rate": float(te.bad.mean()), "pr_auc_model": float(average_precision_score(te.bad, p)),
            "pr_auc_rules": float(average_precision_score(te.bad, rule_points(te))),
-           "bad_in_top_500": int(te.bad.values[top].sum()), "trees": int(m.best_iteration_ or 0)}
+           "bad_in_top_500": int(te.bad.values[top].sum()), "trees": int(m.best_iteration_ or 0),
+           "top_features": [[n, round(float(g / sum(m.booster_.feature_importance("gain"))), 4)] for g, n in
+                            sorted(zip(m.booster_.feature_importance("gain"), m.booster_.feature_name()), reverse=True)[:6]]}
     (MODELS / "scorer.json").write_text(json.dumps(res, indent=1))
     return res
 

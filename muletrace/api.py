@@ -1,21 +1,30 @@
-"""Backend. The screen talks only to this file, and this file talks to the agents."""
+"""Backend. The screen (the web folder) talks only to this file, and this file talks to the agents."""
+import base64
+import json
 import os
 import threading
 import time
 import uuid
+from typing import Literal
+
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from langgraph.types import Command
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ValidationError
 
 from . import ibm
 from .agents import start, urgency
-from .banks import DemoBank, IbmBank
-from .brain import Brain
+from .banks import COMPLAINTS, HOLD_SCORE, DemoBank, IbmBank
+from .brain import Brain, saved
+from .money import follow
 
 app = FastAPI(title="MuleTrace")
 RUNS, LOCK = {}, threading.Lock()
 BANKS = {"demo": DemoBank()}
+PUBLIC = os.environ.get("MULETRACE_PUBLIC") == "1"      # the online demo: shared by all visitors, no AI account behind it
 LIVE = os.environ.get("MULETRACE_BRAIN") or ("api" if os.environ.get("ANTHROPIC_API_KEY") else "login")
 
 
@@ -32,17 +41,35 @@ class NewRun(BaseModel):
     bank: str = "demo"
     case: str
     challenger: bool = True
-    live: bool = False
+    brain: Literal["recorded", "live", "rules"] = "rules"
 
 class NewCase(BaseModel):
     transactions: list[str]
     story: str = "Added on the screen."
 
 class Decide(BaseModel):
-    action: str                       # approve, edit, reject or more
+    action: Literal["approve", "edit", "reject", "more"]
     amounts: dict[str, float] = {}
     account: str | None = None
-    note: str = ""
+    note: str = Field("", max_length=300)
+
+class Recipe(NewRun):
+    """Everything needed to build the same investigation again. It is the run's address, so any copy of the server can show it."""
+    acts: list[Decide] = Field([], max_length=8)
+
+
+@app.get("/about")
+def about():
+    """What this copy of MuleTrace can offer, so the screen shows only what works."""
+    s = saved()
+    return {"ibm": ibm.DB.exists(), "live": not PUBLIC, "add": not PUBLIC, "public": PUBLIC, "recorded": s["date"], "model": s["model"], "hold_score": HOLD_SCORE}
+
+
+@app.get("/results")
+def results():
+    """The measured results, written by evaluate.py and score.py."""
+    m = Path(__file__).resolve().parent.parent / "models"
+    return {"cases": json.loads((m / "results.json").read_text())["summary"], "model": json.loads((m / "scorer.json").read_text())}
 
 
 @app.get("/cases")
@@ -78,30 +105,71 @@ def work(run, feed):
     run["seconds"] += time.time() - began
 
 
-@app.post("/runs")
-def new_run(r: NewRun):
-    brain = Brain(LIVE if r.live else "offline")
+def launch(r, rid, wait):
+    brain = Brain({"recorded": "recorded", "live": LIVE, "rules": "offline"}[r.brain] if not (PUBLIC and r.brain == "live") else "offline")
     try:
         team, graph, first, cfg = start(bank(r.bank), brain, r.case, r.challenger)
     except StopIteration:
         raise HTTPException(404, "No such case.")
-    rid = uuid.uuid4().hex[:8]
-    RUNS[rid] = run = {"team": team, "graph": graph, "cfg": cfg, "bank": r.bank, "brain": brain, "state": first, "status": "working", "seconds": 0.0}
-    threading.Thread(target=work, args=(run, first), daemon=True).start()
+    run = {"team": team, "graph": graph, "cfg": cfg, "bank": r.bank, "brain": brain, "state": first, "status": "working", "seconds": 0.0, "ask": r}
+    if wait:
+        work(run, first)
+        for d in getattr(r, "acts", []):
+            act(run, d)
+    with LOCK:
+        if len(RUNS) >= (300 if PUBLIC else 1000):          # keep memory small on a shared server
+            RUNS.pop(next(iter(RUNS)))
+        RUNS[rid] = run
+    if not wait:
+        threading.Thread(target=work, args=(run, first), daemon=True).start()
+    return run
+
+
+def act(run, d):
+    if run["status"] != "waiting":
+        raise HTTPException(409, "This case is not waiting for a decision.")
+    if d.action == "more" and d.account not in run["state"]["codes"]:
+        raise HTTPException(422, "Unknown account.")
+    run["status"] = "working"
+    work(run, Command(resume=d.model_dump()))
+
+
+def address(r):
+    return "r-" + base64.urlsafe_b64encode(r.model_dump_json(exclude_defaults=True).encode()).decode().rstrip("=")
+
+
+def same_every_time(r):
+    """Rules and saved answers give the same result each time. Live Claude does not, and added complaints live only in memory."""
+    return r.bank == "demo" and r.brain != "live" and any(c["id"] == r.case for c in COMPLAINTS)
+
+
+@app.post("/runs")
+def new_run(r: NewRun):
+    fixed = same_every_time(r)
+    rid = address(Recipe(**r.model_dump())) if fixed else uuid.uuid4().hex[:8]
+    launch(Recipe(**r.model_dump()), rid, wait=fixed)
     return {"run": rid}
 
 
 def get(rid):
-    if rid not in RUNS:
-        raise HTTPException(404, "This investigation is not in memory. Start it again.")
-    return RUNS[rid]
+    if rid in RUNS:
+        return RUNS[rid]
+    if rid.startswith("r-") and len(rid) < 4000:
+        try:
+            r = Recipe.model_validate_json(base64.urlsafe_b64decode(rid[2:] + "=" * (-len(rid[2:]) % 4)))
+        except (ValueError, ValidationError):
+            r = None
+        if r and same_every_time(r):
+            return launch(r, rid, wait=True)
+    raise HTTPException(404, "This investigation is not in memory. Start it again.")
 
 
 @app.get("/runs/{rid}")
 def view(rid: str):
     run = get(rid)
     s, team = run["state"], run["team"]
-    out = {"status": run["status"], "error": run.get("error"), "seconds": run["seconds"], "log": s.get("log", []), "live": run["brain"].mode != "offline",
+    out = {"status": run["status"], "error": run.get("error"), "seconds": run["seconds"], "log": s.get("log", []), "brain": {"offline": "rules", "recorded": "recorded"}.get(run["brain"].mode, "live"),
+           "case": run["ask"].case, "title": s["complaint"]["title"], "loss": s["complaint"]["loss"], "challenger": run["ask"].challenger,
            "calls": run["brain"].calls, "failures": run["brain"].failures, "currency": team.bank.currency, "bank": run["bank"],
            "report": s.get("report"), "holds": s.get("holds"), "decision": s.get("decision"), "accounts": [], "links": []}
     if not s.get("txs"):
@@ -117,6 +185,17 @@ def view(rid: str):
                                 "argument": v and v["argument"], "balance": None if cash else team.bank.balance(a, s["complaint"]["now"]), "hop": tr.hops[a]})
     out["links"] = [{"id": l["tx"].id, "src": l["tx"].src, "dst": l["tx"].dst, "stolen": round(l["stolen"], 2), "time": l["tx"].time} for l in tr.links]
     out["victims"] = s["complaint"]["victims"]
+    out["frames"] = frames(s)
+    return out
+
+
+def frames(s):
+    """The money trail as the team knew it after each set of opened accounts, so the screen can show it growing step by step."""
+    comp, out = {i: f"Victim {n + 1}" for n, i in enumerate(s["complaint"]["victims"])}, {}
+    for opened in [[]] + [l["opened"] for l in s["log"] if "opened" in l]:
+        if len(opened) not in out:
+            tr = follow(s["txs"].values(), comp, set(opened))
+            out[len(opened)] = {"links": {l["tx"].id: round(l["stolen"], 2) for l in tr.links}, "left": {a: round(tr.stolen_in(a), 2) for a in tr.held}}
     return out
 
 
@@ -125,11 +204,19 @@ def decide(rid: str, d: Decide):
     run = get(rid)
     if run["status"] != "waiting":
         raise HTTPException(409, "This case is not waiting for a decision.")
-    if d.action not in ("approve", "edit", "reject", "more") or d.action == "more" and d.account not in run["state"]["codes"]:
-        raise HTTPException(422, "Unknown decision or account.")
-    run["status"] = "working"
-    work(run, Command(resume=d.model_dump())) if d.action != "more" else threading.Thread(target=work, args=(run, Command(resume=d.model_dump())), daemon=True).start()
-    return {"status": run["status"]}
+    if same_every_time(run["ask"]):                     # the decision becomes part of the address
+        r = run["ask"].model_copy(update={"acts": [*run["ask"].acts, d]})
+        if len(r.acts) > 8:
+            raise HTTPException(422, "This case was sent back too many times. Start it again.")
+        rid = address(r)
+        launch(r, rid, wait=True)
+        return {"run": rid}
+    if d.action == "more" and d.account not in run["state"]["codes"]:
+        raise HTTPException(422, "Unknown account.")
+    threading.Thread(target=act, args=(run, d), daemon=True).start()
+    while run["status"] == "waiting":
+        time.sleep(0.01)
+    return {"run": rid}
 
 
 @app.get("/runs/{rid}/evidence/{eid}")
@@ -169,3 +256,12 @@ def answer(rid: str):
     seen = {l["tx"].id for l in tr.links}
     return {"kind": truth["kind"], "links": len(truth["links"]), "found": sum(i in seen for i in truth["links"]),
             "accounts": [{"code": k, "laundering": b.guilty(a)} for a, k in s["codes"].items()]}
+
+
+WEB = Path(__file__).resolve().parent.parent / "web"
+app.mount("/web", StaticFiles(directory=WEB), name="web")
+
+
+@app.get("/")
+def screen():
+    return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-cache"})

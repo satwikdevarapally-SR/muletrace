@@ -106,7 +106,11 @@ class Team:
     def who_thought(self, answer):
         if answer is not None:
             return "Claude"
-        return "rule" if self.brain.mode == "offline" else "rule (Claude did not answer)"
+        return {"offline": "rule", "recorded": "rule (no recorded answer)"}.get(self.brain.mode, "rule (Claude did not answer)")
+
+    def asked(self, ans):
+        """What Claude was told and what it answered, kept for the screen's inspector."""
+        return {"asked": self.brain.last} if ans is not None and getattr(self.brain, "last", None) else {}
 
     def suspicious(self, c, trail):
         return [a for a, s in c.get("scores", {}).items() if s["score"] >= HOLD_SCORE and trail.stolen_in(a) > 0.5]
@@ -132,7 +136,7 @@ class Team:
 
     def supervisor(self, c):
         opts = self.options(c)
-        ans = None
+        ans, show = None, {"options": opts}
         if len(opts) > 1:
             tr = self.trail(c)
             ans = self.brain.ask(
@@ -142,21 +146,22 @@ class Team:
                 {"options": opts, "not_checked": [{"account": c["codes"][a], "stolen": self.money(tr.stolen_in(a))} for a in self.frontier(c, tr)],
                  "loss": self.money(c["complaint"]["loss"])}, NextWorker)
         if ans and ans.next in opts:
-            return {"next": ans.next, "log": self.say(c, "Supervisor", f"Sends the case to {ans.next.title()}", ans.reason, "Claude")}
+            return {"next": ans.next, "log": self.say(c, "Supervisor", f"Sends the case to {ans.next.title()}", ans.reason, "Claude", to=ans.next, **show, **self.asked(ans))}
         reasons = {"triage": "A new case always starts with its urgency.", "tracer": "Some of the money has not been followed yet.",
                    "scorer": "New accounts were found and need a score.", "challenger": "Suspicious accounts must be defended before any hold.",
                    "action": "The evidence is complete, so the report can be written."}
         if c.get("wanted") and opts == ["tracer"]:
             reasons["tracer"] = "The evidence is weak, so the Tracer must look further back."
         return {"next": opts[0], "log": self.say(c, "Supervisor", f"Sends the case to {opts[0].title()}", reasons[opts[0]],
-                                                 "only one possible step" if len(opts) == 1 else self.who_thought(ans))}
+                                                 "only one possible step" if len(opts) == 1 else self.who_thought(ans), to=opts[0], **show)}
 
     # ---------- Triage: which case first? ----------
     def triage(self, c):
         x = c["complaint"]
         u = urgency(x)
         return {"urgency": u, "log": self.say(c, "Triage", f"Urgency {u['points']:,.0f}",
-                f"{self.money(x['loss'])} was lost and {u['hours']:.1f} hours have passed. The value halves every 6 hours because money moves fast.")}
+                f"{self.money(x['loss'])} was lost and {u['hours']:.1f} hours have passed. The value halves every 6 hours because money moves fast.",
+                loss=x["loss"], hours=u["hours"], points=u["points"])}
 
     # ---------- Tracer: where did the money go? ----------
     def tracer(self, c):
@@ -170,7 +175,9 @@ class Team:
             names = ", ".join(c["codes"][a] for a in c["wanted"])
             return {"history": hist, "wanted": [], "loops": c.get("loops", 0) + 1,
                     "verdicts": {a: v for a, v in c.get("verdicts", {}).items() if a not in c["wanted"]},
-                    "log": self.say(c, "Tracer", f"Looked back at the past of {names}", "The Challenger asked what these accounts did before the stolen money came.")}
+                    "log": self.say(c, "Tracer", f"Looked back at the past of {names}", "More was needed on what these accounts did before the stolen money came.",
+                                    opened=list(opened), past=[{"code": c["codes"][a], "payers": hist[a]["payers"], "payments": hist[a]["payments_in"],
+                                                                "quick": hist[a]["quick_pass"]} for a in c["wanted"]])}
         work = {**c, "txs": txs, "opened": opened}
         stopped = False
         for _ in range(TRACER_STEPS):
@@ -180,6 +187,7 @@ class Team:
             if not front or len(opened) >= MAX_OPEN:
                 break
             by_code = {work["codes"][a]: a for a in front}
+            choices = [{"code": k, "stolen": tr.stolen_in(a), "hop": tr.hops[a]} for k, a in by_code.items()]
             ans = None
             if len(front) > 1:       # one branch is no choice, so no need to ask
                 ans = self.brain.ask(
@@ -191,7 +199,7 @@ class Team:
             if ans is not None:
                 pick = [by_code[k] for k in ans.open if k in by_code]
                 if not pick:
-                    log = {**log, "log": self.say(log, "Tracer", "Stopped tracing", ans.reason, "Claude")}
+                    log = {**log, "log": self.say(log, "Tracer", "Stopped tracing", ans.reason, "Claude", choices=choices, picked=[], opened=list(opened), **self.asked(ans))}
                     stopped = True
                     break
                 why, by = ans.reason, "Claude"
@@ -203,7 +211,8 @@ class Team:
                 new = self.bank.outgoing(a, tr.first_in[a], now)
                 txs.update({x.id: x for x in new})
             work["opened"] = opened
-            log = {**log, "log": self.say(log, "Tracer", "Opened account " + ", ".join(work["codes"][a] for a in pick), why, by)}
+            log = {**log, "log": self.say(log, "Tracer", "Opened account " + ", ".join(work["codes"][a] for a in pick), why, by,
+                                           choices=choices, picked=[work["codes"][a] for a in pick], opened=list(opened), **self.asked(ans))}
         return {"txs": txs, "opened": opened, "codes": self.code_new(work, self.trail(work)), "stopped": stopped, "log": log["log"]}
 
     # ---------- Scorer: how suspicious? ----------
@@ -212,7 +221,8 @@ class Team:
         s = self.bank.scores(list(c["codes"]), tr, c["complaint"]["now"])
         high = [c["codes"][a] for a in s if s[a]["score"] >= HOLD_SCORE]
         return {"scores": s, "log": self.say(c, "Scorer", f"Scored {len(s)} accounts, {len(high)} at {HOLD_SCORE} or above",
-                                            ("High: " + ", ".join(high[:12])) if high else "No account looks suspicious.")}
+                                            ("High: " + ", ".join(high[:12])) if high else "No account looks suspicious.",
+                                            scores=[{"code": c["codes"][a], "score": x["score"], "why": x["why"]} for a, x in s.items()])}
 
     # ---------- Challenger: could this person be innocent? ----------
     def evidence(self, c, tr, a):
@@ -273,7 +283,8 @@ class Team:
                     v = Verdict(account=code, verdict="not_cleared", argument=sentence(bad) or "No innocent explanation was found.",
                                 evidence=[i for b in bad for i in (b["id"], b.get("also")) if i])
             word = {"cleared": "has a good defence", "not_cleared": "has no good defence", "need_history": "needs more evidence"}[v.verdict]
-            log = {**log, "log": self.say(log, "Challenger", f"Account {code} {word}", v.argument, by)}
+            log = {**log, "log": self.say(log, "Challenger", f"Account {code} {word}", v.argument, by, code=code, verdict=v.verdict, cited=v.evidence,
+                                           good=good, bad=bad, **(self.asked(ans) if by == "Claude" else {}))}
             if v.verdict == "need_history":
                 wanted.append(a)
             else:
@@ -302,7 +313,8 @@ class Team:
         total = sum(h["amount"] for h in holds)
         return {"holds": holds, "report": {"summary": d.summary, "claims": kept, "removed": removed, "by": self.who_thought(ans)},
                 "log": self.say(c, "Action", f"Proposes {self.money(total)} on {len(holds)} account{'s' if len(holds) != 1 else ''}" if holds else "Proposes no hold",
-                                f"Report written. {len(kept)} claims kept, {len(removed)} removed because their evidence did not match.", self.who_thought(ans))}
+                                f"Report written. {len(kept)} claims kept, {len(removed)} removed because their evidence did not match.", self.who_thought(ans),
+                                holds=[{"code": h["code"], "amount": h["amount"]} for h in holds], kept=len(kept), removed=len(removed), **self.asked(ans))}
 
     def plain_summary(self, c, holds):
         loss = self.money(c["complaint"]["loss"])
