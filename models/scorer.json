@@ -1,0 +1,10 @@
+{
+ "train_accounts": 796424,
+ "test_accounts": 357519,
+ "test_bad_accounts": 2655,
+ "base_rate": 0.007426178748542036,
+ "pr_auc_model": 0.36496722469664516,
+ "pr_auc_rules": 0.050657278731602494,
+ "bad_in_top_500": 462,
+ "trees": 493
+}
