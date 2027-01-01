@@ -241,3 +241,12 @@ def test_ibm_cases_work_from_the_small_extract_and_can_be_rebuilt():
         a = c.get(f"/runs/{done}/answer").json()
         assert 0 <= a["found"] <= a["links"] and a["links"] >= 2
     assert c.get("/cases?source=other").status_code == 422
+
+
+def test_browsers_always_check_for_newer_files():
+    from fastapi.testclient import TestClient
+    from muletrace import api
+    c = TestClient(api.app)
+    first = c.get("/web/app.js")
+    assert first.headers["cache-control"] == c.get("/").headers["cache-control"] == "no-cache"
+    assert c.get("/web/app.js", headers={"If-None-Match": first.headers["etag"]}).status_code == 304
