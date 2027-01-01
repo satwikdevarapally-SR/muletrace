@@ -1,0 +1,129 @@
+from datetime import datetime, timedelta
+
+import pytest
+from langgraph.types import Command
+
+from muletrace.agents import NextWorker, OpenAccounts, Verdict, Verdicts, check_claims, start
+from muletrace.banks import DemoBank
+from muletrace.brain import Brain
+from muletrace.money import Tx, follow
+
+T0 = datetime(2027, 1, 1)
+
+
+def box(opening, entries):
+    """Runs one account's entries through the engine, as in the MHA worked examples."""
+    txs, comp = [], {}
+    for n, e in enumerate(entries):
+        if e[0] == "in":
+            txs.append(Tx(f"i{n}", T0 + timedelta(minutes=n), f"s{n}", "ACC", e[1])); comp[f"i{n}"] = e[2]
+        else:
+            txs.append(Tx(f"o{n}", T0 + timedelta(minutes=n), "ACC", f"d{n}", e[1]))
+    return follow(txs, comp, {"ACC"}).held["ACC"]
+
+
+def test_mha_example_1():
+    h = box(873, [("in", 97000, "A"), ("out", 97000), ("in", 58000, "B"), ("out", 50000), ("in", 150000, "C")])
+    assert h == pytest.approx({"A": 0, "B": 8000, "C": 150000})
+
+
+def test_mha_example_2():
+    h = box(0, [("in", 85326, "V"), ("in", 38443, "W"), ("in", 50000, "X"), ("in", 50000, "Y"), ("in", 30000, "Z"), ("out", 47226)])
+    assert h == pytest.approx({"X": 40695.08, "V": 69446.97, "Y": 40695.08, "Z": 24417.05, "W": 31288.82}, abs=0.011)
+
+
+def run(case, challenger=True, brain=None):
+    team, g, first, cfg = start(DemoBank(), brain or Brain("offline"), case, challenger)
+    return team, g, cfg, g.invoke(first, cfg)
+
+
+def test_abstract_case():
+    team, g, cfg, s = run("CASE-1")
+    assert [(h["code"], h["amount"], h["balance"]) for h in s["holds"]] == [("D", 60000, 82000)]
+    tr = team.trail(s)
+    assert sum(tr.stolen_in(a) for a in tr.held) == pytest.approx(100000)      # every rupee is accounted for
+    assert s["loops"] == 1 and not s["report"]["removed"]
+
+
+def test_without_challenger_the_shop_is_held():
+    *_, s = run("CASE-1", challenger=False)
+    assert {h["code"]: h["amount"] for h in s["holds"]} == {"C": 30000, "D": 60000}
+
+
+def test_two_victims_and_genuine_sale():
+    *_, s = run("CASE-2")
+    assert s["holds"][0]["by_victim"] == {"Victim 1": 40000, "Victim 2": 20000}
+    assert run("CASE-3")[3]["holds"] == []
+
+
+def test_nothing_is_decided_without_a_person_and_edits_are_capped():
+    _, g, cfg, s = run("CASE-1")
+    assert "decision" not in s and g.get_state(cfg).next == ("investigator",)
+    acc = s["holds"][0]["account"]
+    s = g.invoke(Command(resume={"action": "edit", "amounts": {acc: 999999}}), cfg)
+    assert s["decision"]["holds"][0]["amount"] == 60000
+
+
+def test_reject_and_more_evidence():
+    _, g, cfg, s = run("CASE-1")
+    acc = s["holds"][0]["account"]
+    s = g.invoke(Command(resume={"action": "more", "account": acc}), cfg)
+    assert g.get_state(cfg).next == ("investigator",) and s["holds"][0]["amount"] == 60000
+    s = g.invoke(Command(resume={"action": "reject"}), cfg)
+    assert s["decision"]["holds"] == []
+
+
+def test_claim_checker():
+    src = "Account D holds ₹60,000."
+    ok = {"text": "₹60,000 is in D.", "evidence": ["T107"]}
+    bad = [{"text": "₹60,000 is in D.", "evidence": ["T999"]}, {"text": "₹75,000 is in D.", "evidence": ["T107"]}, {"text": "D is guilty.", "evidence": []}]
+    kept, removed = check_claims([ok, *bad], {"T107"}, src)
+    assert kept == [ok] and len(removed) == 3
+
+
+class Liar(Brain):
+    """A badly behaved AI: wrong workers, unknown accounts, clears everyone without a fact."""
+    def __init__(self): super().__init__("api"); self.seen = []
+    def ask(self, role, facts, shape):
+        self.seen.append(str(facts))
+        if shape is NextWorker: return NextWorker(next="freeze_everyone", reason="x")
+        if shape is OpenAccounts: return OpenAccounts(open=["ZZ", "B", "C"], reason="x")
+        if shape is Verdicts: return Verdicts(verdicts=[Verdict(account=k, verdict="cleared", argument="Trust me.", evidence=["DOC-9"]) for k in "CD"])
+        return None
+
+
+def test_a_bad_ai_cannot_break_the_result_and_sees_no_names():
+    b = Liar()
+    *_, s = run("CASE-1", brain=b)
+    assert [(h["code"], h["amount"]) for h in s["holds"]] == [("D", 60000)]
+    text = " ".join(b.seen)
+    assert not any(x in text for x in ("Karan", "Sai Mobiles", "50101590", "50090415", "PH-42"))
+
+
+def test_ai_that_stops_early_does_not_loop():
+    class Lazy(Brain):
+        def __init__(self): super().__init__("api")
+        def ask(self, role, facts, shape):
+            return OpenAccounts(open=[], reason="small") if shape is OpenAccounts else None
+    *_, s = run("CASE-1", brain=Lazy())
+    assert s["stopped"] and s["report"]
+
+
+def test_report_says_when_it_lists_only_some_accounts_and_never_rounds_a_score_up_to_70():
+    from muletrace.agents import Team
+    bank = DemoBank()
+    txs = [Tx("T1", T0, "V", "X0", 1000.0)] + [Tx(f"T{n + 2}", T0 + timedelta(minutes=n + 1), f"X{n}", f"X{n + 1}", 950.0 - n) for n in range(20)]
+    c = {"complaint": {"victims": ["T1"]}, "txs": {x.id: x for x in txs}, "opened": [f"X{n}" for n in range(20)],
+         "codes": {f"X{n}": f"C{n}" for n in range(21)}, "scores": {f"X{n}": {"score": 69.6, "why": []} for n in range(21)}}
+    team = Team(bank, Brain("offline"))
+    facts = [f["fact"] for f in team.report_facts(c, team.trail(c), [])]
+    assert facts[0].startswith("Disputed money reached 21 accounts in total")
+    assert any("score is 69, below 70" in f for f in facts)
+
+
+def test_networkx_finds_money_that_comes_back():
+    from muletrace.agents import find_circle
+    hops = [("V", "A"), ("A", "B"), ("B", "C"), ("C", "A")]
+    txs = [Tx(f"T{n}", T0 + timedelta(minutes=n), a, b, 100.0) for n, (a, b) in enumerate(hops)]
+    assert set(find_circle(follow(txs, {"T0": "Victim 1"}, {"A", "B", "C"}), {"A": "A", "B": "B", "C": "C"})) == {"A", "B", "C"}
+    assert find_circle(follow(txs[:3], {"T0": "Victim 1"}, {"A", "B", "C"}), {"A": "A", "B": "B", "C": "C"}) is None
