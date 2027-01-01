@@ -112,7 +112,7 @@ function now() {
   let said;
   if (S.run.status === "failed") said = `<p><b>The investigation stopped.</b></p><p class="why">${h(S.run.error)}</p>`;
   else if (think) said = `<p><b>${TEAM[active()].name}</b> is thinking…</p><p class="why">${l ? h(l.did + ". " + l.why) : "Starting the case."}</p>`;
-  else if (l) said = `<p><b>${h(l.who)}:</b> ${h(l.did)}</p><div class="side">${byChip(l)}<button class="link" data-agent="${idOf(l.who)}">Show details</button></div><p class="why">${h(l.why)}</p>`;
+  else if (l) said = `<p><b>${h(l.who)}:</b> ${h(l.did)}</p><div class="side">${byChip(l)}</div><p class="why">${h(l.why)}</p>`;
   else said = `<p><b>The agents have stopped.</b> ${S.run.holds.length ? `They propose holding ${money(S.run.holds.reduce((a, x) => a + x.amount, 0))}.` : "They propose no hold."}</p><div class="side"><span class="chip person">${icon("investigator")}Waiting for a person</span></div><p class="why">Nothing is held automatically. Check the amounts below, then decide.</p>`;
   const kind = x => x.by === "AI" ? "c" : "";
   el.innerHTML = `<div class="said">${said}</div><div class="bar">
@@ -212,23 +212,30 @@ function accounts() {
 const head = (ic, title, sub, c = "") => `<div class="who"><span class="face ${c}">${icon(ic)}</span><div><h2>${h(title)}</h2><p>${h(sub)}</p></div></div>`;
 const limit = t => `<h3>Limit set by code</h3><div class="limit">${icon("challenger")}<p>${h(t)}</p></div>`;
 const powered = list => `<h3>Powered by</h3>${list.map(m => `<button class="power" data-model="${m}"><span class="ic ${m}">${icon(m)}</span><span><b>${MODELS[m].name}</b><span>${MODELS[m].line}</span></span></button>`).join("")}`;
-/* Details open over the page when something is clicked. Nothing opens by itself. */
 function inspect() {
-  const box = $("#inspector"), el = $("#detail"), p = S.pinned, was = box.dataset.key;
-  if (!p) { if (box.open) box.close(); return; }
-  el.innerHTML = p.type === "account" ? accountView(p.id) : p.type === "evidence" ? p.html : agentView(p.id);
-  box.dataset.key = JSON.stringify([p.type, p.id, S.id]);
-  if (!box.open) box.showModal();
-  if (was !== box.dataset.key) box.scrollTop = 0;
+  const el = $("#inspector"), p = S.pinned, top = el.scrollTop, same = el.dataset.key;
+  let id = p?.type === "agent" ? p.id : active();
+  if (p?.type === "account") el.innerHTML = accountView(p.id);
+  else if (p?.type === "evidence") el.innerHTML = p.html;
+  else if (!id) el.innerHTML = intro();
+  else el.innerHTML = agentView(id);
+  el.dataset.key = JSON.stringify([p?.type, p?.id || id, S.id, p ? 0 : S.at]);
+  el.scrollTop = same === el.dataset.key ? top : 0;
+  if (p && same !== el.dataset.key && innerWidth <= 1060) el.scrollIntoView({behavior: "smooth"});      // on a phone the inspector is below
 }
-$("#inspector").addEventListener("close", () => { if (S.pinned) { S.pinned = null; draw(); } });
-$("#inspector").addEventListener("click", e => { if (e.target.id === "inspector") e.target.close(); });
+function intro() {
+  return `<h2>How the team works</h2><div class="three">
+    <div><span class="ic ai">${icon("llm")}</span><p><b>AI chooses, argues and writes</b><span>It picks where to look, defends the account holders and writes the report.</span></p></div>
+    <div><span class="ic">${icon("formula")}</span><p><b>Code calculates</b><span>Every amount and score comes from code, and code checks what the AI says.</span></p></div>
+    <div><span class="ic">${icon("investigator")}</span><p><b>A person decides</b><span>The agents only propose. Nothing is held until an investigator approves.</span></p></div></div>
+    <h3>Inspect an agent</h3>${["supervisor", ...CREW].map(id => `<button class="power" data-agent="${id}"><span class="ic">${icon(id)}</span><span><b>${TEAM[id].name}</b><span>${TEAM[id].role}</span></span></button>`).join("")}`;
+}
 function agentView(id) {
   const t = TEAM[id], mine = log().map((l, i) => [l, i]).filter(([l, i]) => idOf(l.who) === id && i <= S.at);
   const here = step() && idOf(step().who) === id ? [step(), S.at] : mine.at(-1);
   let body = "";
   if (here) body = `<h3>${here[1] === S.at ? "This step" : "Its latest step"}</h3><div class="step"><p class="did">${h(here[0].did)}</p><p class="why">${h(here[0].why)}</p>${byChip(here[0])}${detail(here[0])}${prompt(here[0])}</div>`;
-  else if (S.run) body = `<h3>In this case</h3><p class="soft">${id === "challenger" && !S.run.challenger ? "Switched off. Nobody argued for the account holders." : active() === id ? id === "investigator" ? "Waiting for your decision." : "Working now." : "Not called yet."}</p>`;
+  else if (S.run) body = `<h3>In this case</h3><p class="soft">${id === "challenger" && !S.run.challenger ? "Switched off. Nobody argued for the account holders." : active() === id ? id === "investigator" ? "Waiting for your decision, under the team." : "Working now." : "Not called yet."}</p>`;
   const hist = mine.length > 1 ? `<h3>All its steps so far</h3><div class="hist">${mine.map(([l, i]) => `<button data-at="${i}" data-keep="${id}" class="${i === here?.[1] ? "at" : ""}"><span>${i + 1}</span>${h(l.did)}</button>`).join("")}</div>` : "";
   return head(id, t.name, t.role) + `<p class="does">${h(t.does)}</p>` + body + powered(power(id)) + limit(t.limit) + hist;
 }
@@ -268,7 +275,7 @@ async function evidence(id) {
     const d = await call(`/runs/${S.id}/evidence/${encodeURIComponent(id)}`), kind = d.kind; delete d.kind;
     const back = S.pinned?.type === "evidence" ? S.pinned.back : S.pinned;
     S.pinned = {type: "evidence", id, back, html: head(kind === "Payment" ? "money" : kind === "Document" ? "action" : "investigator", `${kind} ${id}`, "Evidence in this case", "grey") +
-      `<div style="margin-top:16px">${Object.entries(d).map(([k, v]) => `<div style="padding:9px 0;border-top:1px solid var(--line)"><div class="hint">${h(k)}</div>${h(v)}</div>`).join("")}</div>${back ? '<button class="plain" id="back" style="margin-top:16px">Back</button>' : ""}`};
+      `<div style="margin-top:16px">${Object.entries(d).map(([k, v]) => `<div style="padding:9px 0;border-top:1px solid var(--line)"><div class="hint">${h(k)}</div>${h(v)}</div>`).join("")}</div><button class="plain" id="back" style="margin-top:16px">Back</button>`};
     pause(); draw();
   } catch (e) { fail(e); }
 }
@@ -371,7 +378,6 @@ document.addEventListener("click", async e => {
   const d = t.dataset;
   if (d.page) { if (d.page === "reports") REP = null; return show(d.page); }
   if (t.id === "home") { e.preventDefault(); return show("agents"); }
-  if (t.id === "close") return $("#inspector").close();
   if (d.case) return openCase(d.case);
   if (d.seg) {
     if (d.seg !== "bank") { S[d.seg] = d.v; return reset(); }
@@ -384,7 +390,7 @@ document.addEventListener("click", async e => {
   if (d.model) { S.model = d.model; return show("models"); }
   if (d.ev || d.pay) return evidence(d.ev || d.pay);
   if (d.acc) { pause(); S.pinned = {type: "account", id: d.acc}; return draw(); }
-  if (d.tab) { S.tab = d.tab; const away = S.pinned; S.pinned = null; draw(); if (away) $("#tabs").scrollIntoView({block: "start", behavior: "smooth"}); return; }
+  if (d.tab) { S.tab = d.tab; draw(); if (t.closest("#inspector")) $("#tabs").scrollIntoView({block: "start", behavior: "smooth"}); return; }
   switch (t.id) {
     case "chal": S.challenger = !S.challenger; return reset();
     case "go": return investigate();
@@ -403,7 +409,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("input", e => { if (e.target.dataset.hold !== undefined) $("#approve").textContent = S.run.holds.some(x => Math.abs(+$(`[data-hold="${CSS.escape(x.account)}"]`).value - x.amount) > .005) ? "Approve edited hold" : "Approve hold"; });
 document.addEventListener("keydown", e => {
-  if (e.target.matches("input,select,textarea") || S.pinned || S.page !== "case" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches("input,select,textarea") || S.page !== "case" || e.metaKey || e.ctrlKey || e.altKey) return;
   if ((e.key === "Enter" || e.key === " ") && e.target.dataset?.acc) { e.preventDefault(); pause(); S.pinned = {type: "account", id: e.target.dataset.acc}; return draw(); }
   if (!S.run) return;
   if (e.key === "ArrowRight") { pause(); go(S.at + 1); } else if (e.key === "ArrowLeft") { pause(); go(S.at - 1); }

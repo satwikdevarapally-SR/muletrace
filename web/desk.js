@@ -94,6 +94,7 @@ function fileStrip() {
     <dl>${fact("Reported loss", money(c?.loss ?? v?.loss ?? 0))}${fact("Disputed payments", c?.count ?? v?.victims?.length ?? "–")}${fact("Accounts traced", v ? Object.keys(k.frame.left).filter(a => !a.startsWith("CASH:")).length : "–")}
       ${fact("Trail payments", v ? Object.keys(k.frame.links).length : "–")}${fact(v?.decision && end ? "Decided hold" : "Proposed hold", hold === "–" ? hold : hold ? money(hold) : "None")}</dl>
     ${end ? `<span class="acts"><button class="plain" id="again">Run again</button></span>` : ""}`;
+  $("#case").style.setProperty("--strip", $("#file").offsetHeight + "px");
 }
 function startCard() {
   const c = current(); if (!c) return '<p>Choose a case from the list.</p>';
@@ -264,7 +265,7 @@ function signinPage() {
 const PAGES = ["agents", "cases", "register", "case", "reports", "audit", "guidelines", "models", "signin"];
 function show(page, push = true) {
   if (D.who.out) page = "signin";
-  S.page = page; $("#oops").hidden = true; S.pinned = null; if ($("#inspector").open) $("#inspector").close();
+  S.page = page; $("#oops").hidden = true; S.pinned = null;
   for (const p of PAGES) $("#" + p).hidden = p !== page;
   const tab = {register: "cases", case: "cases"}[page] || page;
   $$("nav button").forEach(b => { b.classList.toggle("on", b.dataset.page === tab); b.toggleAttribute("aria-current", b.dataset.page === tab); });

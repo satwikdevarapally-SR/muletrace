@@ -31,11 +31,14 @@
 <main id="case" class="page" hidden>
   <section id="file"></section>
   <div id="stage" class="wide">
+  <div id="flow">
     <div id="board"><svg id="wires" aria-hidden="true"></svg><div id="lead"></div><div id="crew"></div></div>
     <div id="now" aria-live="polite"></div>
     <section id="decide" aria-label="Your decision" hidden></section>
     <div id="tabs"></div>
     <div id="below"></div>
+  </div>
+  <aside id="inspector" aria-label="Details"></aside>
   </div>
 </main>
 <main id="reports" class="page" hidden></main>
@@ -43,8 +46,6 @@
 <main id="guidelines" class="page" hidden></main>
 <main id="models" class="page" hidden></main>
 <main id="signin" class="page" hidden></main>
-<dialog id="inspector" aria-label="Details"><button class="ctl" id="close" aria-label="Close">
-  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button><div id="detail"></div></dialog>
 <script src="/web/info.js"></script>
 <script src="/web/app.js"></script>
 <script src="/web/desk.js"></script>
