@@ -6,5 +6,31 @@
  "pr_auc_model": 0.36496722469664516,
  "pr_auc_rules": 0.050657278731602494,
  "bad_in_top_500": 462,
- "trees": 493
+ "trees": 493,
+ "top_features": [
+  [
+   "ach_in",
+   0.1597
+  ],
+  [
+   "ach_out",
+   0.1381
+  ],
+  [
+   "max_out",
+   0.0845
+  ],
+  [
+   "max_in",
+   0.0648
+  ],
+  [
+   "repeat_payer",
+   0.0643
+  ],
+  [
+   "currencies",
+   0.0589
+  ]
+ ]
 }
