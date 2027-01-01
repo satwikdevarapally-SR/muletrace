@@ -5,42 +5,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MuleTrace</title>
 <link rel="icon" href="/web/icon.svg">
+<script>try { if (localStorage.getItem("muletrace-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="/web/style.css">
 </head>
 <body>
 <header>
-  <a class="logo" href="#cases" id="home"><img src="/web/icon.svg" alt="" width="26" height="26">MuleTrace</a>
+  <a class="logo" href="#agents" id="home"><img src="/web/icon.svg" alt="" width="26" height="26">MuleTrace</a>
   <nav aria-label="Main">
+    <button data-page="agents">Agents</button>
     <button data-page="cases">Cases</button>
     <button data-page="reports">Reports</button>
     <button data-page="audit">Audit trail</button>
     <button data-page="guidelines">Guidelines</button>
     <button data-page="models">Models</button>
-    <button data-page="results">Test results</button>
   </nav>
-  <span class="env" title="Every person, account and payment here is made up.">Demo, synthetic data</span>
+  <span class="env" title="Every person, account and payment here is made up.">Demo<i>, synthetic data</i></span>
+  <button id="theme"></button>
   <div id="me"></div>
 </header>
 <div id="oops" role="alert" hidden></div>
 
+<main id="agents" class="page" hidden></main>
 <main id="cases" class="page" hidden></main>
 <main id="register" class="page" hidden></main>
-<main id="case" hidden>
+<main id="case" class="page" hidden>
   <section id="file"></section>
-  <section id="stage">
+  <div id="stage" class="wide">
     <div id="board"><svg id="wires" aria-hidden="true"></svg><div id="lead"></div><div id="crew"></div></div>
     <div id="now" aria-live="polite"></div>
+    <section id="decide" aria-label="Your decision" hidden></section>
     <div id="tabs"></div>
     <div id="below"></div>
-  </section>
-  <aside id="inspector" aria-label="Inspector"></aside>
+  </div>
 </main>
 <main id="reports" class="page" hidden></main>
 <main id="audit" class="page" hidden></main>
 <main id="guidelines" class="page" hidden></main>
-<main id="models" hidden></main>
-<main id="results" hidden></main>
+<main id="models" class="page" hidden></main>
 <main id="signin" class="page" hidden></main>
+<dialog id="inspector" aria-label="Details"><button class="ctl" id="close" aria-label="Close">
+  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button><div id="detail"></div></dialog>
 <script src="/web/info.js"></script>
 <script src="/web/app.js"></script>
 <script src="/web/desk.js"></script>

@@ -20,7 +20,7 @@ const record = id => D.cases[id] || {};
 const statusOf = id => record(id).status || "new";
 const priorityOf = c => c.urgency.points >= 75000 ? "urgent" : c.urgency.points >= 30000 ? "high" : "normal";
 const badge = s => `<span class="badge ${s}">${STATUS[s]}</span>`;
-const sign = () => S.bank === "ibm" ? "$" : "₹";
+const sign = c => (c ? c.id.startsWith("IBM-") : S.bank === "ibm") ? "$" : "₹";
 const holdText = list => list.length ? list.map(x => `${x.code} ${money(x.amount)}`).join(", ") : "No hold";
 
 function audit(action, more = {}) {
@@ -40,6 +40,18 @@ function track(v) {
   save();
 }
 
+/* ---------- the agents ---------- */
+function agentsPage() {
+  const card = id => { const t = TEAM[id], human = id === "investigator";
+    return `<article class="crew ${id === "supervisor" ? "lead" : ""} ${human ? "human" : ""}"><div class="head"><span class="face">${icon(id)}</span><div><h2>${t.name}</h2><p class="soft">${t.role}</p></div></div>
+      <p class="what">${t.does}</p><div class="eg"><b>In the example</b>${t.example}</div><p class="lim">${icon("challenger")}${t.limit}</p>
+      <div class="uses">${human ? `<span class="chip person">${icon("investigator")}A person, not AI</span>` : t.uses.map(m => `<button class="chip ${m}" data-model="${m}">${icon(m)}${MODELS[m].name}</button>`).join("")}</div></article>`; };
+  $("#agents").innerHTML = `<div class="wide"><div class="top"><div><h1>Agents</h1><p class="soft">One supervisor and five specialists investigate each complaint. They only propose. A person decides.</p></div>
+      <span class="acts"><button class="plain" data-page="cases">See all cases</button><button class="go" id="watch">Watch them work</button></span></div>
+    ${card("supervisor")}<div class="team">${CREW.map(card).join("")}</div>
+    <p class="hint foot">The examples come from one demo case: a customer lost ₹1,00,000 to a fake KYC call. “Watch them work” runs it.</p></div>`;
+}
+
 /* ---------- dashboard ---------- */
 function casesPage() {
   const all = allCases(), done = all.filter(c => statusOf(c.id) === "done"), open = all.filter(c => statusOf(c.id) !== "done"), s = sign();
@@ -47,8 +59,8 @@ function casesPage() {
   const kpi = (ic, name, n, line, c = "") => `<div class="kpi ${c}"><p>${icon(ic)}${name}</p><b>${n}</b><span>${line}</span></div>`;
   const pick = (k, name, o) => `<label>${name}<select data-f="${k}">${o.map(([v, t]) => `<option value="${v}" ${F[k] === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
   const dates = [...new Set(all.map(c => String(c.now).slice(0, 10)))].sort();
-  $("#cases").innerHTML = `<div class="wide"><div class="top"><div><h1>Cases</h1><p class="soft">${S.bank === "ibm" ? "Alerts from IBM's synthetic test data." : "Complaints, alerts and referrals waiting for an investigator."}</p></div>
-      ${S.about.ibm ? `<div class="bank">${seg("bank", {demo: "Demo bank", ibm: "IBM data"}, S.bank)}</div>` : ""}<button class="go" data-page="register">${icon("plus")}Register complaint</button></div>
+  $("#cases").innerHTML = `<div class="wide"><div class="top"><div><h1>Cases</h1><p class="soft">${S.bank === "ibm" ? "Alerts from IBM's synthetic test data, 7 to 10 September 2022." : "Complaints, alerts and referrals waiting for an investigator."}</p></div>
+      <div class="bank">${seg("bank", {demo: "Demo bank", ibm: "IBM data"}, S.bank)}</div><button class="go" data-page="register">${icon("plus")}Register complaint</button></div>
     <div class="kpis">${kpi("check", "Cases solved", `${done.length} <small>of ${all.length}</small>`, done.length ? "Decided by an investigator" : "None decided yet", "main")}
       ${kpi("money", "Money secured", money(secured, s), "Approved, ready for recovery", "main")}
       ${kpi("alert", "Reported loss", money(all.reduce((a, c) => a + c.loss, 0), s), `Across ${plural(all.length, "case")}`)}
@@ -78,19 +90,19 @@ function fileStrip() {
   const c = current(), v = S.run, k = v && known(), end = finished() && v.status !== "failed";
   const state = !v ? "new" : !end ? "progress" : v.decision ? "done" : "review", hold = !v || !k.holds ? "–" : Object.values(k.holds).reduce((a, b) => a + b, 0);
   const fact = (n, t) => `<div><dt>${n}</dt><dd>${t}</dd></div>`;
-  $("#file").innerHTML = `<div class="name"><button class="link" data-page="cases">All cases</button><h1>${h(c?.title || v?.title || "Case")}</h1></div>${badge(state)}
-    <dl>${fact("Case", h(S.pick))}${fact("Reported loss", money(c?.loss ?? v?.loss ?? 0))}${fact("Disputed payments", c?.count ?? v?.victims?.length ?? "–")}${fact("Accounts traced", v ? Object.keys(k.frame.left).filter(a => !a.startsWith("CASH:")).length : "–")}
+  $("#file").innerHTML = `<div class="name"><button class="link" data-page="cases">All cases</button> <span class="hint">${h(S.pick)}</span><h1>${h(c?.title || v?.title || "Case")}</h1></div>${badge(state)}
+    <dl>${fact("Reported loss", money(c?.loss ?? v?.loss ?? 0))}${fact("Disputed payments", c?.count ?? v?.victims?.length ?? "–")}${fact("Accounts traced", v ? Object.keys(k.frame.left).filter(a => !a.startsWith("CASH:")).length : "–")}
       ${fact("Trail payments", v ? Object.keys(k.frame.links).length : "–")}${fact(v?.decision && end ? "Decided hold" : "Proposed hold", hold === "–" ? hold : hold ? money(hold) : "None")}</dl>
-    ${end ? `<span class="acts">${v.decision ? `<button class="plain" data-report="${h(S.pick)}">View report</button>` : ""}<button class="plain" id="again">Run again</button></span>` : ""}`;
+    ${end ? `<span class="acts"><button class="plain" id="again">Run again</button></span>` : ""}`;
 }
 function startCard() {
   const c = current(); if (!c) return '<p>Choose a case from the list.</p>';
-  const brains = {...(S.bank === "demo" && S.about.recorded ? {recorded: S.about.live ? "Saved AI" : "AI"} : {}), ...(S.about.live ? {live: "Live AI"} : {}), rules: "Rules only"};
+  const brains = {...(S.bank === "demo" && S.about.recorded ? {recorded: S.about.live ? "Saved AI" : "AI"} : {}), ...((S.bank === "ibm" ? S.about.ibm_live : S.about.live) ? {live: "Live AI"} : {}), rules: "Rules only"};
   if (!brains[S.brain]) S.brain = Object.keys(brains)[0];
   const day = S.about.recorded && new Date(S.about.recorded + "T00:00").toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
-  const hint = {recorded: `Real answers from a large language model, saved on ${day}. Code checks them again each time.${c.complaint ? " A question with no saved answer is decided by the written rule." : ""}`, live: "Asks the language model now. Usually takes under a minute and needs internet.", rules: "No AI. Each agent follows its written rule."}[S.brain];
+  const hint = {recorded: `Real answers from a large language model, saved on ${day}. Code checks them again each time.${c.complaint ? " A question with no saved answer is decided by the written rule." : ""}`, live: "Asks the language model now. Usually takes under a minute and needs internet.", rules: "No AI. Each agent follows its written rule." + (S.bank === "ibm" ? " The scores come from the LightGBM model." : "")}[S.brain];
   return `<div class="ready"><div><p class="big">Ready to investigate</p><p class="soft">${h(c.story || "")}</p><button class="go" id="go" ${S.busy ? "disabled" : ""}>${S.busy ? "Working…" : "Start investigation"}</button></div>
-    <div><p class="label">How the agents think</p>${seg("brain", brains, S.brain)}<p class="hint">${hint}</p><button class="switch" role="switch" aria-checked="${S.challenger}" id="chal">Challenger agent<i></i></button>
+    <div><p class="label">How the agents think</p>${Object.keys(brains).length > 1 ? seg("brain", brains, S.brain) : ""}<p class="hint">${hint}</p><button class="switch" role="switch" aria-checked="${S.challenger}" id="chal">Challenger agent<i></i></button>
     <p class="hint">${S.challenger ? "Every suspicious account gets a defence." : "Off: see who would be held without a defence."}</p></div></div>`;
 }
 function caseFile() {
@@ -114,7 +126,7 @@ async function registerPage() {
   const opt = (o, v, none) => `${none ? `<option value="">${none}</option>` : ""}${Object.entries(o).map(([k, t]) => `<option value="${k}" ${v === k ? "selected" : ""}>${h(t)}</option>`).join("")}`;
   const senders = Object.fromEntries([...new Set(PAYS.map(p => p.from))].sort().map(x => [x, "Ending " + x]));
   $("#register").innerHTML = `<div class="wide"><div class="top"><div><button class="link" data-page="cases">All cases</button><h1>Register a complaint</h1><p class="soft">Fill in what the customer reported. The agents investigate only the payments you tick.</p></div><button class="plain" id="example">Fill in an example</button></div>
-    <div class="reg"><form id="form" novalidate>
+    <div class="split wider"><form id="form" novalidate>
       <fieldset><legend>The complaint</legend><div class="grid">
         <label class="field">Case type<select name="type">${opt(S.about.types, N.type)}</select></label>
         <label class="field">Source<select name="source">${opt(S.about.sources, N.source, "Choose")}</select></label>
@@ -170,14 +182,15 @@ async function register(start) {
 /* ---------- reports ---------- */
 let REP = null;
 async function reportsPage() {
-  const el = $("#reports"), list = [...S.queue, ...D.reg].filter((c, i, a) => a.findIndex(x => x.id === c.id) === i && ["review", "done"].includes(statusOf(c.id)));
+  await loadQueue("ibm").catch(() => {});
+  const el = $("#reports"), all = [...Q.demo, ...D.reg, ...(Q.ibm || [])], list = all.filter(c => ["review", "done"].includes(statusOf(c.id)));
   if (!REP) {
     el.innerHTML = `<div class="wide"><div class="top"><div><h1>Reports</h1><p class="soft">One report for every investigated case. It always shows the latest decision.</p></div></div>${list.length ? `<div class="scroll"><table class="list"><thead><tr><th>Case</th><th>Status</th><th class="num">Reported loss</th><th class="num">Hold</th><th>Decided</th><th></th></tr></thead><tbody>
-      ${list.map(c => { const r = record(c.id), done = r.status === "done"; return `<tr data-report="${h(c.id)}"><td><button class="name" data-report="${h(c.id)}">${h(c.title)}</button><span>${h(c.id)}, run ${h(r.version)}</span></td><td>${badge(r.status)}</td><td class="num">${money(c.loss, sign())}</td><td class="num"><b>${done ? r.hold ? money(r.hold, sign()) : "None" : money(r.proposed, sign())}</b><span>${done ? "Decided" : "Proposed"}</span></td><td>${done ? stamp(r.decidedAt) : ""}</td><td class="act"><button class="plain" data-report="${h(c.id)}">View report</button></td></tr>`; }).join("")}</tbody></table></div>`
+      ${list.map(c => { const r = record(c.id), done = r.status === "done"; return `<tr data-report="${h(c.id)}"><td><button class="name" data-report="${h(c.id)}">${h(c.title)}</button><span>${h(c.id)}, run ${h(r.version)}</span></td><td>${badge(r.status)}</td><td class="num">${money(c.loss, sign(c))}</td><td class="num"><b>${done ? r.hold ? money(r.hold, sign(c)) : "None" : money(r.proposed, sign(c))}</b><span>${done ? "Decided" : "Proposed"}</span></td><td>${done ? stamp(r.decidedAt) : ""}</td><td class="act"><button class="plain" data-report="${h(c.id)}">View report</button></td></tr>`; }).join("")}</tbody></table></div>`
       : `<div class="empty"><strong>No reports yet</strong>A report appears here when the agents finish a case.<br><button class="plain" data-page="cases" style="margin-top:14px">Go to the cases</button></div>`}</div>`;
     return;
   }
-  const r = record(REP), c = allCases().find(x => x.id === REP) || {};
+  const r = record(REP), c = all.find(x => x.id === REP) || {};
   const v = r.run?.startsWith("r-") ? await call("/runs/" + r.run) : r.snap || await call("/runs/" + r.run);
   const cur = v.currency, m = x => money(x, cur), code = a => a.startsWith("CASH:") ? "Cash, " + a.slice(5) : v.accounts.find(x => x.account === a)?.code, hide = a => a.startsWith("CASH:") ? "" : "ending " + a.slice(-4);
   const fin = v.decision, final = fin ? fin.holds : v.holds, people = v.accounts.filter(a => !a.cash), result = a => { const x = final.find(y => y.code === a.code); return x ? (fin ? "Hold " : "Proposed hold ") + m(x.amount) : a.verdict === "cleared" ? "Defended, no hold" : a.left <= 0.5 ? "Emptied" : "No hold"; };
@@ -192,7 +205,7 @@ async function reportsPage() {
     <article id="doc"><h1>${h(v.title)}</h1><p class="soft">Investigation report for ${h(REP)}. ${fin ? `<b class="hit">Final.</b>` : `<b>Draft.</b> An investigator has not decided yet.`}</p>
     <div class="two">${`<div>${row("Case type", h(doc.type || "Registered complaint"))}${row("Source", h(doc.source || "–"))}${row("Received", when(v.received))}${row("Reported loss", m(v.loss))}${row("Disputed payments", v.victims.length)}</div>`}
       <div>${row(fin ? "Decision" : "Status", fin ? (fin.action === "approve" && !v.holds.length ? "Agreed: no hold" : DID[fin.action]) : "Waiting for decision")}${row("Decided by", fin ? h(r.by || "Not recorded in this browser") : "–")}${row("Decided at", fin ? stamp(r.decidedAt) : "–")}${row("Investigation started", stamp(r.ranAt))}${row("Run version", h(v.version))}</div></div>
-    <h2>${fin ? "Final hold" : "Proposed hold"}</h2>${final.length ? `<table><thead><tr><th>Account</th><th>Holder</th><th class="num">Proposed</th><th class="num">${fin ? "Decided" : ""}</th></tr></thead><tbody>${v.holds.map(x => { const a = people.find(y => y.code === x.code), d = fin?.holds.find(y => y.code === x.code); return `<tr><td><b>${h(x.code)}</b>, ${hide(a.account)}</td><td>${h(a.name || "Not published")}</td><td class="num">${m(x.amount)}</td><td class="num"><b>${fin ? d ? m(d.amount) : "None" : ""}</b></td></tr>`; }).join("")}</tbody></table>` : `<p>No money is to be held.${fin && v.holds.length ? ` The agents had proposed ${m(sum(v.holds))}.` : ""}</p>`}${fin?.note ? `<p style="margin-top:8px">Note: ${h(fin.note)}</p>` : ""}
+    <h2>${fin ? "Final hold" : "Proposed hold"}</h2>${final.length ? `<table><thead><tr><th>Account</th><th>Holder</th><th class="num">Proposed</th>${fin ? '<th class="num">Decided</th>' : ""}</tr></thead><tbody>${v.holds.map(x => { const a = people.find(y => y.code === x.code), d = fin?.holds.find(y => y.code === x.code); return `<tr><td><b>${h(x.code)}</b>, ${hide(a.account)}</td><td>${h(a.name || "Not published")}</td><td class="num">${m(x.amount)}</td>${fin ? `<td class="num"><b>${d ? m(d.amount) : "None"}</b></td>` : ""}</tr>`; }).join("")}</tbody></table>` : `<p>No money is to be held.${fin && v.holds.length ? ` The agents had proposed ${m(sum(v.holds))}.` : ""}</p>`}${fin?.note ? `<p style="margin-top:8px">Note: ${h(fin.note)}</p>` : ""}
     <h2>Findings</h2><p style="margin-bottom:12px">${h(v.report.summary)}</p>${v.report.claims.map(x => `<div class="claim"><p>${h(x.text)}</p><p class="soft">Evidence: ${h([...new Set(x.evidence)].slice(0, 9).join(", "))}${new Set(x.evidence).size > 9 ? ` and ${new Set(x.evidence).size - 9} more` : ""}</p></div>`).join("")}
     <h2>Accounts</h2><div class="scroll"><table><thead><tr><th>Account</th><th>Holder</th><th class="num">Traced in</th><th class="num">Still there</th><th class="num">Score</th><th>Result</th></tr></thead><tbody>${people.map(a => `<tr><td><b>${h(a.code)}</b>, ${hide(a.account)}</td><td>${h(a.name || "Not published")}</td><td class="num">${m(a.received)}</td><td class="num">${m(a.left)}</td><td class="num">${Math.floor(a.score ?? 0)}</td><td>${result(a)}${a.argument ? `<span class="soft" style="display:block">${h(a.argument)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>
     <h2>Money trail</h2><div class="scroll"><table><thead><tr><th>Payment</th><th>Time</th><th>From</th><th>To</th><th class="num">Stolen money in it</th></tr></thead><tbody>${doc.money_trail.slice(0, 60).map(l => `<tr><td>${h(l.payment)}</td><td>${when(l.time)}</td><td>${h(l.from)}</td><td>${h(l.to)}</td><td class="num">${m(l.stolen_amount)}</td></tr>`).join("")}</tbody></table></div>${doc.money_trail.length > 60 ? `<p class="hint">The first 60 of ${doc.money_trail.length} payments. The JSON and CSV files have all of them.</p>` : ""}
@@ -230,6 +243,13 @@ function guidelinesPage() {
     ${block("duckdb", "Limits of this demo", ["Every person, account and payment is made up. Results on real accounts are unknown.", "MuleTrace only recommends. It cannot hold or freeze money.", "It sees one bank. Following money across banks needs the national system, CFCFRMS.", "Registered cases, decisions and the audit trail stay in this browser. A real bank would keep them on its own server."])}</div></div>`;
 }
 
+/* ---------- light and dark ---------- */
+function theme() {
+  const dark = document.documentElement.dataset.theme === "dark", b = $("#theme"), t = `Switch to ${dark ? "light" : "dark"} mode`;
+  b.innerHTML = icon(dark ? "sun" : "moon"); b.title = t; b.setAttribute("aria-label", t);
+}
+theme();
+
 /* ---------- who is working ---------- */
 function me() {
   const w = D.who, ini = w.name.split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
@@ -241,25 +261,27 @@ function signinPage() {
 }
 
 /* ---------- moving between pages ---------- */
-const PAGES = ["cases", "register", "case", "reports", "audit", "guidelines", "models", "results", "signin"];
+const PAGES = ["agents", "cases", "register", "case", "reports", "audit", "guidelines", "models", "signin"];
 function show(page, push = true) {
   if (D.who.out) page = "signin";
-  S.page = page; $("#oops").hidden = true;
+  S.page = page; $("#oops").hidden = true; S.pinned = null; if ($("#inspector").open) $("#inspector").close();
   for (const p of PAGES) $("#" + p).hidden = p !== page;
   const tab = {register: "cases", case: "cases"}[page] || page;
   $$("nav button").forEach(b => { b.classList.toggle("on", b.dataset.page === tab); b.toggleAttribute("aria-current", b.dataset.page === tab); });
   $("nav").hidden = page === "signin";
   if (push && page !== "signin") address("#" + (page === "case" ? "case/" + S.pick : page === "reports" && REP ? "reports/" + REP : page), true);
   if (page !== "case") pause();
-  const work = {cases: casesPage, register: registerPage, case: draw, reports: reportsPage, audit: auditPage, guidelines: guidelinesPage, models: pages, results: pages, signin: signinPage}[page]();
-  if (page !== "case") $("#" + page).scrollTop = 0;
+  const work = {agents: agentsPage, cases: casesPage, register: registerPage, case: draw, reports: reportsPage, audit: auditPage, guidelines: guidelinesPage, models: pages, signin: signinPage}[page]();
+  $("#" + page).scrollTop = 0;
   me();
   return Promise.resolve(work).catch(fail);
 }
 function address(hash, push) { if (location.hash !== hash) history[push ? "pushState" : "replaceState"](null, "", hash); }
 async function openCase(id, start) {
-  S.pick = id; const run = record(id).run;
-  quiet(); show("case");
+  const b = id.startsWith("IBM-") ? "ibm" : "demo", run = record(id).run;
+  quiet();
+  if (b !== S.bank) try { await useBank(b); } catch (e) { return fail(e); }
+  S.pick = id; show("case");
   if (start) return investigate();
   if (run) try { await open(run, Infinity, false); } catch { reset(); $("#now").insertAdjacentHTML("afterbegin", `<div class="warn" style="margin:0 0 12px">The server no longer has this run. ${record(id).snap ? "Its report is still on the Reports page. " : ""}You can run the case again.</div>`); }
 }
@@ -267,9 +289,10 @@ async function route() {
   const [a, ...b] = location.hash.slice(1).split("/"), id = decodeURIComponent(b.join("/"));
   if (a.startsWith("r-")) {
     try { S.page = "case"; await open(a, Infinity, false); return show("case", false); } catch { quiet(); address("#cases"); }
-  } else if (a === "case" && allCases().some(c => c.id === id)) { S.pick = id; quiet(); await show("case", false); if (record(id).run) return openCase(id); return; }
+  } else if (a === "case" && id.startsWith("IBM-")) return openCase(id);
+  else if (a === "case" && allCases().some(c => c.id === id)) { S.pick = id; quiet(); await show("case", false); if (record(id).run) return openCase(id); return; }
   REP = a === "reports" && record(id).run ? id : null;
-  return show(PAGES.includes(a) && !["case", "signin"].includes(a) ? a : "cases", false);
+  return show(PAGES.includes(a) && !["case", "signin"].includes(a) ? a : a.startsWith("r-") || a === "case" ? "cases" : "agents", false);
 }
 function fail(e) {
   S.busy = false; S.playing = false;
@@ -287,6 +310,8 @@ document.addEventListener("click", e => {
   if (d.report) { REP = d.report; return show("reports"); }
   if (d.export) return exportReport(d.export);
   switch (t.id) {
+    case "watch": return openCase("CASE-1", true);
+    case "theme": { const dark = document.documentElement.dataset.theme !== "dark"; document.documentElement.dataset.theme = dark ? "dark" : "light"; try { localStorage.setItem("muletrace-theme", dark ? "dark" : "light"); } catch {} return theme(); }
     case "allreports": REP = null; return show("reports");
     case "clear": Object.assign(F, {status: "", source: "", priority: "", date: "", find: ""}); return casesPage();
     case "example": N = {...blank(), source: "customer", reason: "takeover", claimed: "120000", who: "0306", pays: ["T701", "T702"], docs: "Police complaint about the stolen phone", notes: "The customer's phone was stolen at 08:50."}; tried = false; return registerPage();
@@ -313,5 +338,6 @@ addEventListener("popstate", () => route());
     S.about = await call("/about");
     await loadQueue();
     await route();
+    loadQueue("ibm").catch(() => {});                       // ready before anyone opens it
   } catch (e) { S.page = ""; fail(e); }
 })();

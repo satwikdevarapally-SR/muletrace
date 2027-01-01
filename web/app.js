@@ -8,7 +8,7 @@ const PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.500v11l9-5.500z"/></svg>', 
 const PREV = '<svg viewBox="0 0 16 16"><path d="M10.500 3v10l-6-5z"/></svg>', NEXT = '<svg viewBox="0 0 16 16"><path d="M5.500 3v10l6-5z"/></svg>';
 
 const S = {about: {}, queue: [], bank: "demo", pick: null, brain: "recorded", challenger: true, id: null, run: null,
-  at: 0, playing: false, pinned: null, tab: "map", page: "cases", model: "llm", busy: false, error: "", results: null, answer: null};
+  at: 0, playing: false, pinned: null, tab: "map", page: "agents", model: "llm", busy: false, error: "", results: null, answer: null};
 let timer = null, poll = null, token = 0;
 
 async function call(path, body) {
@@ -112,8 +112,8 @@ function now() {
   let said;
   if (S.run.status === "failed") said = `<p><b>The investigation stopped.</b></p><p class="why">${h(S.run.error)}</p>`;
   else if (think) said = `<p><b>${TEAM[active()].name}</b> is thinking…</p><p class="why">${l ? h(l.did + ". " + l.why) : "Starting the case."}</p>`;
-  else if (l) said = `<p><b>${h(l.who)}:</b> ${h(l.did)}</p>${byChip(l)}<p class="why">${h(l.why)}</p>`;
-  else said = `<p><b>The agents have stopped.</b> ${S.run.holds.length ? `They propose holding ${money(S.run.holds.reduce((a, x) => a + x.amount, 0))}.` : "They propose no hold."}</p><span class="chip person">${icon("investigator")}Waiting for a person</span><p class="why">Nothing is held automatically. Use the decision panel.</p>`;
+  else if (l) said = `<p><b>${h(l.who)}:</b> ${h(l.did)}</p><div class="side">${byChip(l)}<button class="link" data-agent="${idOf(l.who)}">Show details</button></div><p class="why">${h(l.why)}</p>`;
+  else said = `<p><b>The agents have stopped.</b> ${S.run.holds.length ? `They propose holding ${money(S.run.holds.reduce((a, x) => a + x.amount, 0))}.` : "They propose no hold."}</p><div class="side"><span class="chip person">${icon("investigator")}Waiting for a person</span></div><p class="why">Nothing is held automatically. Check the amounts below, then decide.</p>`;
   const kind = x => x.by === "AI" ? "c" : "";
   el.innerHTML = `<div class="said">${said}</div><div class="bar">
     <button class="ctl" id="prev" aria-label="Previous step" ${S.at <= 0 ? "disabled" : ""}>${PREV}</button>
@@ -121,7 +121,7 @@ function now() {
     <button class="ctl" id="next" aria-label="Next step" ${S.at >= last() ? "disabled" : ""}>${NEXT}</button>
     <div class="ticks">${log().map((x, i) => `<button data-at="${i}" class="${i < S.at ? "past" : i === S.at ? "at" : ""} ${kind(x)}" aria-label="Step ${i + 1}: ${h(x.who)}" title="${h(x.who)}: ${h(x.did)}"></button>`).join("")}${waiting() ? `<button data-at="${n}" class="${S.at === n ? "at" : ""}" aria-label="Your decision" title="Your decision"></button>` : ""}</div>
     <button class="plain" id="end" ${S.at >= last() ? "disabled" : ""}>Show result</button></div>
-    <p class="key"><span><i style="background:#d99477"></i>AI decided</span><span><i style="background:#8ea6cb"></i>Code or a person</span>
+    <p class="key"><span><i style="background:var(--tick-ai)"></i>AI decided</span><span><i style="background:var(--tick)"></i>Code or a person</span>
     <span>${S.run.brain === "live" ? "Live run." : `The work took ${S.run.seconds < 1 ? "under a second" : S.run.seconds.toFixed(1) + " seconds"}. It is shown slowly so you can follow it.`}</span></p>`;
 }
 
@@ -169,30 +169,30 @@ function map() {
     const a = nodes[e.src], b = nodes[e.dst], y1 = a.y + H / 2, y2 = b.y + H / 2; let d, tx, ty;
     if (b.col > a.col) { const x1 = a.x + W, x2 = b.x - 5, m = x1 + (b.x - x1) / 2; d = `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`; tx = fan[e.src] > 4 ? b.x - 38 : m; ty = fan[e.src] > 4 ? y2 - 7 : (y1 + y2) / 2 + (Math.abs(y1 - y2) < 12 ? -8 : 5); }
     else { const x1 = a.x + W / 2, x2 = b.x + W / 2, y = height - 12; d = `M${x1} ${a.y + H}C${x1} ${y} ${x2} ${y} ${x2} ${b.y + H + 5}`; tx = (x1 + x2) / 2; ty = y - 8; }
-    amounts += `<text x="${tx}" y="${ty}" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:5;pointer-events:none">${h(money(e.sum))}</text>`;
+    amounts += `<text x="${tx}" y="${ty}" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5;pointer-events:none">${h(money(e.sum))}</text>`;
     return `<g class="e ${cls(e.id)}" ${e.more || String(e.src).startsWith("V-") ? 'style="cursor:default"' : `data-pay="${h(e.id)}"`}><path d="${d}" marker-end="url(#arr)"/><path d="${d}" style="stroke:transparent;stroke-width:14"/></g>`;
   }).join("");
   const boxes = Object.values(nodes).filter(n => live.has(n.id)).map(n => {
-    let fill = "#fff", line = "#9aa3b0", dash = "", one, two, ink = "", a = n.a, badge = "";
-    if (n.victim) { fill = line = "#17335f"; ink = 'style="fill:#fff"'; one = n.label || `${n.n} reported payment${n.n > 1 ? "s" : ""}`; two = "Lost " + money(n.sum); }
-    else if (a.cash) { fill = "#eceef1"; one = "Cash withdrawn"; two = a.code; }
+    let fill = "var(--surface)", line = "var(--wire)", dash = "", one, two, ink = "", a = n.a, badge = "";
+    if (n.victim) { fill = line = "var(--navy)"; ink = 'style="fill:#fff"'; one = n.label || `${n.n} reported payment${n.n > 1 ? "s" : ""}`; two = "Lost " + money(n.sum); }
+    else if (a.cash) { fill = "var(--raise)"; one = "Cash withdrawn"; two = a.code; }
     else {
       const left = k.frame.left[a.account] ?? 0, s = k.scores[a.code], vd = k.verdict[a.code]?.verdict, held = k.holds?.[a.code];
       one = `Account ${a.code}`;
-      if (s) badge = `<g><title>Suspicion score ${Math.floor(s.score)} of 100</title><rect x="${n.x + W - 30}" y="${n.y - 9}" width="38" height="20" rx="10" style="fill:${s.score >= S.about.hold_score ? "#15181d" : "#747c88"};stroke:#fff"/><text x="${n.x + W - 11}" y="${n.y + 5.500}" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:700">${Math.floor(s.score)}</text></g>`;
+      if (s) badge = `<g><title>Suspicion score ${Math.floor(s.score)} of 100</title><rect x="${n.x + W - 30}" y="${n.y - 9}" width="38" height="20" rx="10" style="fill:${s.score >= S.about.hold_score ? "var(--ink)" : "var(--grey)"};stroke:var(--surface)"/><text x="${n.x + W - 11}" y="${n.y + 5.500}" text-anchor="middle" style="fill:var(--surface);font-size:12px;font-weight:700">${Math.floor(s.score)}</text></g>`;
       two = money(left) + " here";
       if (!k.opened.has(a.account)) { dash = 'stroke-dasharray="4 3"'; two = money(left) + ", not opened"; }
-      else if (left <= 0.5) { fill = "#eceef1"; two = "Emptied"; }
-      if (held) { fill = "#fcebe9"; line = "#b3261e"; two = (v.decision ? "Hold " : "Propose hold ") + money(held); }
-      else if (vd === "cleared") { fill = "#e6f4ea"; line = "#1f7038"; two = "Defended, no hold"; }
-      else if (vd === "need_history" && !k.holds) { line = "#17335f"; two = "Needs more evidence"; }
+      else if (left <= 0.5) { fill = "var(--raise)"; two = "Emptied"; }
+      if (held) { fill = "var(--red-pale)"; line = "var(--red)"; two = (v.decision ? "Hold " : "Propose hold ") + money(held); }
+      else if (vd === "cleared") { fill = "var(--green-pale)"; line = "var(--green)"; two = "Defended, no hold"; }
+      else if (vd === "need_history" && !k.holds) { line = "var(--accent)"; two = "Needs more evidence"; }
     }
     const seen = a && S.pinned?.type === "account" && S.pinned.id === a.account;
-    return `<g class="n ${cls(n.id)} ${seen ? "seen" : ""}" ${a && !a.cash ? `data-acc="${h(a.account)}" tabindex="0" role="button" aria-label="Account ${h(a.code)}"` : 'style="cursor:default"'}><rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="9" fill="${fill}" stroke="${line}" ${dash}/>
+    return `<g class="n ${cls(n.id)} ${seen ? "seen" : ""}" ${a && !a.cash ? `data-acc="${h(a.account)}" tabindex="0" role="button" aria-label="Account ${h(a.code)}"` : 'style="cursor:default"'}><rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="9" style="fill:${fill};stroke:${line}" ${dash}/>
       <text class="b" x="${n.x + W / 2}" y="${n.y + 26}" text-anchor="middle" ${ink}>${h(one)}</text><text class="s" x="${n.x + W / 2}" y="${n.y + 45}" text-anchor="middle" ${ink}>${h(two)}</text>${badge}</g>`;
   }).join("");
-  return `<div class="map" data-y="${Math.min(...cols[0].map(n => n.y))}"><svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" ${width < 1100 ? 'style="max-width:100%;height:auto"' : ""} role="img" aria-label="Where the money went"><defs><marker id="arr" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5.500" markerHeight="5.500" orient="auto"><path d="M0 0 8 4 0 8z" style="fill:#8c96a5;stroke:none"/></marker></defs>${wire}${amounts}${boxes}</svg></div>
-    <p class="key"><span>Click an account or payment to inspect it.</span><span><i style="background:#15181d"></i>Suspicion score</span><span><i style="background:#b3261e"></i>Proposed hold</span><span><i style="background:#1f7038"></i>Defended</span><span><i style="background:#c9ced6"></i>Emptied or cash</span></p>`;
+  return `<div class="map" data-y="${Math.min(...cols[0].map(n => n.y))}"><svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" ${width < 1100 ? 'style="max-width:100%;height:auto"' : ""} role="img" aria-label="Where the money went"><defs><marker id="arr" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5.500" markerHeight="5.500" orient="auto"><path d="M0 0 8 4 0 8z" style="fill:var(--wire);stroke:none"/></marker></defs>${wire}${amounts}${boxes}</svg></div>
+    <p class="key"><span>Click an account or payment to inspect it.</span><span><i style="background:var(--ink)"></i>Suspicion score</span><span><i style="background:var(--red)"></i>Proposed hold</span><span><i style="background:var(--green)"></i>Defended</span><span><i style="background:var(--wire)"></i>Emptied or cash</span></p>`;
 }
 const ids = (list, max = 9) => `<div class="ids">${[...new Set(list)].slice(0, max).map(i => `<button data-ev="${h(i)}">${h(i)}</button>`).join("")}${new Set(list).size > max ? `<span class="soft">and ${new Set(list).size - max} more</span>` : ""}</div>`;
 function report() {
@@ -212,31 +212,23 @@ function accounts() {
 const head = (ic, title, sub, c = "") => `<div class="who"><span class="face ${c}">${icon(ic)}</span><div><h2>${h(title)}</h2><p>${h(sub)}</p></div></div>`;
 const limit = t => `<h3>Limit set by code</h3><div class="limit">${icon("challenger")}<p>${h(t)}</p></div>`;
 const powered = list => `<h3>Powered by</h3>${list.map(m => `<button class="power" data-model="${m}"><span class="ic ${m}">${icon(m)}</span><span><b>${MODELS[m].name}</b><span>${MODELS[m].line}</span></span></button>`).join("")}`;
+/* Details open over the page when something is clicked. Nothing opens by itself. */
 function inspect() {
-  const el = $("#inspector"), p = S.pinned, top = el.scrollTop, same = el.dataset.key;
-  let id = p?.type === "agent" ? p.id : active();
-  if (p?.type === "account") el.innerHTML = accountView(p.id);
-  else if (p?.type === "evidence") el.innerHTML = p.html;
-  else if (!id) el.innerHTML = intro();
-  else el.innerHTML = agentView(id);
-  el.dataset.key = JSON.stringify([p?.type, p?.id || id, S.id, p ? 0 : S.at]);
-  el.scrollTop = same === el.dataset.key ? top : 0;
-  if (p && same !== el.dataset.key && innerWidth <= 1060) el.scrollIntoView({behavior: "smooth"});      // on a phone the inspector is below
+  const box = $("#inspector"), el = $("#detail"), p = S.pinned, was = box.dataset.key;
+  if (!p) { if (box.open) box.close(); return; }
+  el.innerHTML = p.type === "account" ? accountView(p.id) : p.type === "evidence" ? p.html : agentView(p.id);
+  box.dataset.key = JSON.stringify([p.type, p.id, S.id]);
+  if (!box.open) box.showModal();
+  if (was !== box.dataset.key) box.scrollTop = 0;
 }
-function intro() {
-  return `<h2>How the team works</h2><div class="three">
-    <div><span class="ic ai">${icon("llm")}</span><p><b>AI chooses, argues and writes</b><span>It picks where to look, defends the account holders and writes the report.</span></p></div>
-    <div><span class="ic">${icon("formula")}</span><p><b>Code calculates</b><span>Every amount and score comes from code, and code checks what the AI says.</span></p></div>
-    <div><span class="ic">${icon("investigator")}</span><p><b>A person decides</b><span>The agents only propose. Nothing is held until an investigator approves.</span></p></div></div>
-    <h3>Inspect an agent</h3>${["supervisor", ...CREW].map(id => `<button class="power" data-agent="${id}"><span class="ic">${icon(id)}</span><span><b>${TEAM[id].name}</b><span>${TEAM[id].role}</span></span></button>`).join("")}`;
-}
+$("#inspector").addEventListener("close", () => { if (S.pinned) { S.pinned = null; draw(); } });
+$("#inspector").addEventListener("click", e => { if (e.target.id === "inspector") e.target.close(); });
 function agentView(id) {
   const t = TEAM[id], mine = log().map((l, i) => [l, i]).filter(([l, i]) => idOf(l.who) === id && i <= S.at);
   const here = step() && idOf(step().who) === id ? [step(), S.at] : mine.at(-1);
   let body = "";
-  if (id === "investigator" && S.run && finished() && S.run.status !== "failed") body = decision();
-  else if (here) body = `<h3>${here[1] === S.at ? "This step" : "Its latest step"}</h3><div class="step"><p class="did">${h(here[0].did)}</p><p class="why">${h(here[0].why)}</p>${byChip(here[0])}${detail(here[0])}${prompt(here[0])}</div>`;
-  else if (S.run) body = `<h3>In this case</h3><p class="soft">${id === "challenger" && !S.run.challenger ? "Switched off. Nobody argued for the account holders." : active() === id ? "Working now." : "Not called yet."}</p>`;
+  if (here) body = `<h3>${here[1] === S.at ? "This step" : "Its latest step"}</h3><div class="step"><p class="did">${h(here[0].did)}</p><p class="why">${h(here[0].why)}</p>${byChip(here[0])}${detail(here[0])}${prompt(here[0])}</div>`;
+  else if (S.run) body = `<h3>In this case</h3><p class="soft">${id === "challenger" && !S.run.challenger ? "Switched off. Nobody argued for the account holders." : active() === id ? id === "investigator" ? "Waiting for your decision." : "Working now." : "Not called yet."}</p>`;
   const hist = mine.length > 1 ? `<h3>All its steps so far</h3><div class="hist">${mine.map(([l, i]) => `<button data-at="${i}" data-keep="${id}" class="${i === here?.[1] ? "at" : ""}"><span>${i + 1}</span>${h(l.did)}</button>`).join("")}</div>` : "";
   return head(id, t.name, t.role) + `<p class="does">${h(t.does)}</p>` + body + powered(power(id)) + limit(t.limit) + hist;
 }
@@ -276,52 +268,53 @@ async function evidence(id) {
     const d = await call(`/runs/${S.id}/evidence/${encodeURIComponent(id)}`), kind = d.kind; delete d.kind;
     const back = S.pinned?.type === "evidence" ? S.pinned.back : S.pinned;
     S.pinned = {type: "evidence", id, back, html: head(kind === "Payment" ? "money" : kind === "Document" ? "action" : "investigator", `${kind} ${id}`, "Evidence in this case", "grey") +
-      `<div style="margin-top:16px">${Object.entries(d).map(([k, v]) => `<div style="padding:9px 0;border-top:1px solid var(--line)"><div class="hint">${h(k)}</div>${h(v)}</div>`).join("")}</div><button class="plain" id="back" style="margin-top:16px">Back</button>`};
+      `<div style="margin-top:16px">${Object.entries(d).map(([k, v]) => `<div style="padding:9px 0;border-top:1px solid var(--line)"><div class="hint">${h(k)}</div>${h(v)}</div>`).join("")}</div>${back ? '<button class="plain" id="back" style="margin-top:16px">Back</button>' : ""}`};
     pause(); draw();
   } catch (e) { fail(e); }
 }
 
+/* ---------- centre: the person's decision, under the team ---------- */
 function decision() {
-  const v = S.run, d = v.decision;
-  if (d) {
-    const total = d.holds.reduce((a, x) => a + x.amount, 0);
-    return `<h3>Decision</h3><div class="step"><p class="did">${{approve: v.holds.length ? "Hold approved" : "Agreed: no hold", edit: "Hold edited and approved", reject: "Hold rejected"}[d.action]}</p>
-      <p class="why">${total ? `Recommended to the bank: hold ${money(total)}.` : "No money is held."}${d.note ? ` Note: ${h(d.note)}` : ""}</p><span class="chip person">${icon("investigator")}Decided by a person</span></div>
-      ${v.bank === "ibm" ? S.answer ? `<h3>The real answer</h3><p>The pattern was ${h(S.answer.kind.toLowerCase())}. The Tracer found ${S.answer.found} of ${S.answer.links} hidden links. Accounts that took part in laundering: ${h(S.answer.accounts.filter(a => a.laundering).map(a => a.code).join(", ") || "none")}.</p>` : '<button class="plain" id="answer" style="margin-top:12px">Show the real answer</button>' : ""}
-      <div class="decide"><button class="plain" data-report="${h(v.case)}">View report</button><button class="plain" data-page="cases">Back to all cases</button></div>`;
+  const el = $("#decide"), v = S.run, open = v && waiting() && finished(), done = v?.decision && finished();
+  el.hidden = !v || v.status === "failed";
+  const key = JSON.stringify([S.id, !!open, !!done, S.error, S.answer]);
+  if (el.hidden || el.dataset.key === key) return;                        // typed amounts stay while you look at other things
+  el.dataset.key = key; el.className = open ? "open" : done ? "done" : "locked";
+  const title = (t, line) => `<div class="title"><span class="face">${icon("investigator")}</span><div><h2>${t}</h2><p class="soft">${line}</p></div></div>`;
+  if (done) {
+    const d = v.decision, total = d.holds.reduce((a, x) => a + x.amount, 0);
+    el.innerHTML = title({approve: v.holds.length ? "Hold approved" : "Agreed: no hold", edit: "Hold edited and approved", reject: "Hold rejected"}[d.action],
+        `${total ? `Recommended to the bank: hold ${money(total)}.` : "No money is held."}${d.note ? ` Note: ${h(d.note)}` : ""}`) +
+      `<div class="acts"><button class="go" data-report="${h(v.case)}">View report</button>${v.bank === "ibm" && !S.answer ? '<button class="plain" id="answer">Show the real answer</button>' : ""}</div>
+      ${S.answer ? `<div class="truth"><h3>The real answer</h3><p>The pattern was ${h(S.answer.kind.toLowerCase())}. The Tracer found ${S.answer.found} of ${S.answer.links} hidden links. Accounts that took part in laundering: ${h(S.answer.accounts.filter(a => a.laundering).map(a => a.code).join(", ") || "none")}.</p></div>` : ""}`;
+    return;
   }
-  return `<h3>Your decision</h3>${v.holds.map(x => `<label class="field">Hold on account ${h(x.code)}, ${h(account(x.account).name || "holder not published")}<input type="number" inputmode="decimal" min="0" max="${x.amount}" step="any" value="${x.amount}" id="hold-${h(x.code)}" data-hold="${h(x.account)}"></label><p class="hint">At most ${S.run.currency}${x.amount.toLocaleString(S.run.currency === "$" ? "en-US" : "en-IN")}, the stolen money still there.</p>`).join("") || "<p>The agents found no fair reason to hold any account.</p>"}
-    <label class="field">Note for the record (optional)<input type="text" id="note" maxlength="300"></label>
-    <div class="decide"><button class="go" id="approve">${v.holds.length ? "Approve hold" : "Agree: no hold"}</button>${v.holds.length ? '<button class="plain" id="reject">Reject hold</button>' : ""}</div>
-    <details style="margin-top:10px"><summary>Ask for more evidence</summary><label class="field" style="margin-top:2px">Account<select id="which">${v.accounts.filter(a => !a.cash).map(a => `<option value="${h(a.account)}">${h(a.code)} ${h(a.name)}</option>`).join("")}</select></label><div class="decide"><button class="plain" id="more">Send back to the Tracer</button></div></details>${S.error ? `<div class="error">${h(S.error)}</div>` : ""}`;
+  if (!open) {
+    el.innerHTML = title("Your decision", "Opens when the agents finish.") + `<div class="acts"><button class="go" disabled>Approve hold</button><button class="plain" disabled>Reject hold</button></div>`;
+    return;
+  }
+  el.innerHTML = title("Your decision", v.holds.length ? "You can lower an amount before you approve it." : "The agents found no fair reason to hold any account.") +
+    `<div class="acts"><button class="go" id="approve">${v.holds.length ? "Approve hold" : "Agree: no hold"}</button>${v.holds.length ? '<button class="plain" id="reject">Reject hold</button>' : ""}<button class="plain" id="askmore" aria-expanded="false">Ask for more evidence</button></div>
+    <div class="amounts">${v.holds.map(x => `<label class="field">Account ${h(x.code)}${account(x.account).name ? ", " + h(account(x.account).name) : ""}<input type="number" inputmode="decimal" min="0" max="${x.amount}" step="any" value="${x.amount}" id="hold-${h(x.code)}" data-hold="${h(x.account)}"><span class="hint">At most ${v.currency}${x.amount.toLocaleString(v.currency === "$" ? "en-US" : "en-IN", {maximumFractionDigits: 2})}, the stolen money still there</span></label>`).join("")}
+      <label class="field note">Note for the record (optional)<input type="text" id="note" maxlength="300"></label></div>
+    <div class="ask" hidden><label class="field">Account<select id="which">${v.accounts.filter(a => !a.cash).map(a => `<option value="${h(a.account)}">${h(a.code)} ${h(a.name)}</option>`).join("")}</select></label><button class="plain" id="more">Send back to the Tracer</button></div>${S.error ? `<div class="error">${h(S.error)}</div>` : ""}`;
+  if (S.page === "case") el.scrollIntoView({block: "nearest", behavior: "smooth"});
 }
 
-/* ---------- pages: models and results ---------- */
+/* ---------- page: models ---------- */
 async function pages() {
   S.results ||= await call("/results");
-  const m = S.results.model, r = S.results.cases, x = MODELS[S.model], item = k => `<button class="power ${k === S.model ? "on" : ""}" data-model="${k}"><span class="ic ${k}">${icon(k)}</span><span><b>${MODELS[k].name}</b><span>${MODELS[k].line}</span></span></button>`;
+  const m = S.results.model, x = MODELS[S.model], item = k => `<button class="power ${k === S.model ? "on" : ""}" data-model="${k}"><span class="ic ${k}">${icon(k)}</span><span><b>${MODELS[k].name}</b><span>${MODELS[k].line}</span></span></button>`;
   const nums = {lightgbm: [[m.trees, "decision trees"], [m.train_accounts.toLocaleString("en-IN"), "account records to learn from, 1 to 6 September"], [m.test_accounts.toLocaleString("en-IN"), "other records to test on, 7 to 10 September"], [`${m.pr_auc_model.toFixed(2)} vs ${m.pr_auc_rules.toFixed(2)}`, "ranking quality (PR-AUC), model vs simple rules. 1.00 is perfect"]],
     llm: [[4, "agents use it"], [0, "amounts calculated by it"], [0, "names it can see"]]}[S.model];
   const feats = S.model === "lightgbm" ? `<h2>What it looks at most</h2><p class="soft" style="margin-bottom:10px">Share of the model's total learning that came from each fact. The top six of 23.</p><div class="hb">${m.top_features.map(([n, g]) => `<span>${FEATURE[n] || n}</span><span class="b us" title="${(g * 100).toFixed(1)}%"><i style="width:${g / m.top_features[0][1] * 75}%"></i>${(g * 100).toFixed(0)}%</span>`).join("")}</div>` : "";
-  $("#models").innerHTML = `<div class="list"><h2>Models</h2>${["llm", "lightgbm", "shap"].map(item).join("")}<h2>Rules and arithmetic</h2>${["money", "points", "formula", "rule"].map(item).join("")}<h2>Tools</h2>${["langgraph", "networkx", "duckdb"].map(item).join("")}</div>
+  $("#models").innerHTML = `<div class="wide"><div class="top"><div><h1>Models</h1><p class="soft">What runs behind the agents, and what each part may not do.</p></div></div><div class="split"><div class="list"><h2>AI and machine learning</h2>${["llm", "lightgbm", "shap"].map(item).join("")}<h2>Rules and arithmetic</h2>${["money", "points", "formula", "rule"].map(item).join("")}<h2>Tools</h2>${["langgraph", "networkx", "duckdb"].map(item).join("")}</div>
     <div class="one">${head(S.model, x.name, `${x.kind}. ${x.by}.`, S.model === "llm" ? "ai" : "")}<p class="lead">${x.what}</p>${nums ? `<div class="nums">${nums.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>` : ""}
     ${x.list ? `<h2>The points</h2><ul>${x.list.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}<h2>Where it works</h2>${x.jobs.map(([a, t]) => `<button class="power" data-agent="${a}"><span class="ic">${icon(a)}</span><span><b>${TEAM[a].name}</b><span>${t}</span></span></button>`).join("")}${feats}
-    ${x.never.length ? `<h2>Limits</h2><ul>${x.never.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}${x.fall ? `<h2>If it goes wrong</h2><p>${x.fall}</p>` : ""}</div>`;
-  const arms = [["Hold everyone the money reached", "hold_everyone"], ["Score of 70 or more", "without_challenger"], ["Score and Challenger", "with_challenger"]];
-  const bars = key => `<div class="hb">${arms.map(([n, k]) => `<span>${n}</span><span class="b ${k === "with_challenger" ? "us" : ""}" title="${n}: ${r[k][key]}"><i style="width:${r[k][key] / 212 * 80}%"></i>${r[k][key]}</span>`).join("")}</div>`;
-  const ok = (t, good) => `<span class="${good ? "hit" : "miss"}">${good ? "Met" : "Missed"}</span>`;
-  $("#results").innerHTML = `<div><h1>The Challenger cut innocent holds from ${r.without_challenger.innocent_held} to ${r.with_challenger.innocent_held}</h1>
-    <p class="lead">Measured on ${r.cases} laundering cases from 7 to 10 September 2022 in IBM's synthetic data, using the written rules. The model learned only from 1 to 6 September. These are not real bank accounts.</p>
-    <div class="duo"><div><h2>Innocent accounts held</h2><p class="soft">Fewer is better</p>${bars("innocent_held")}</div><div><h2>Laundering accounts held</h2><p class="soft">More is better</p>${bars("guilty_held")}</div></div>
-    <h2>Our targets</h2><div class="scroll"><table><thead><tr><th>Measure</th><th>Target</th><th>Result</th><th></th></tr></thead><tbody>
-    <tr><td>Hidden laundering links found</td><td>80%</td><td>${Math.round(r.link_recall * 100)}% (${r.links_found} of ${r.links})</td><td>${ok("", r.link_recall >= .8)}</td></tr>
-    <tr><td>Ranking suspicious accounts (PR-AUC)</td><td>Better than rules (${m.pr_auc_rules.toFixed(2)})</td><td>${m.pr_auc_model.toFixed(2)}</td><td>${ok("", m.pr_auc_model > m.pr_auc_rules)}</td></tr>
-    <tr><td>Holds above the traced amount</td><td>0</td><td>${r.holds_above_traced}</td><td>${ok("", r.holds_above_traced === 0)}</td></tr>
-    <tr><td>Slowest case, without AI</td><td>Under 2 minutes</td><td>${Math.round(r.max_seconds)} seconds</td><td>${ok("", r.max_seconds < 120)}</td></tr></tbody></table></div>
-    <p class="hint" style="margin-top:14px">An account counts as laundering if any of its payments carries IBM's laundering label.</p></div>`;
+    ${x.never.length ? `<h2>Limits</h2><ul>${x.never.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}${x.fall ? `<h2>If it goes wrong</h2><p>${x.fall}</p>` : ""}</div></div></div>`;
 }
 /* ---------- playing the steps ---------- */
-function draw() { if (S.page !== "case") return; fileStrip(); board(); now(); below(); inspect(); }
+function draw() { if (S.page !== "case") return; fileStrip(); board(); now(); decision(); below(); inspect(); }
 function pause() { S.playing = false; clearTimeout(timer); }
 function go(i, keep) { S.at = Math.max(0, Math.min(i, last())); if (!keep) S.pinned = null; draw(); }
 function play() {
@@ -334,6 +327,7 @@ function play() {
 async function refresh(my) {
   const v = await call("/runs/" + S.id);
   if (my !== token) return;
+  if (v.bank !== S.bank) { await useBank(v.bank); if (my !== token) return; }          // a shared link can open a case from the other bank
   const was = S.run; S.run = v; S.pick = v.case; track(v);
   const grew = !was || was.log.length !== v.log.length || was.status !== v.status;
   if (v.status === "working") poll = setTimeout(() => refresh(my).catch(fail), 700);
@@ -368,27 +362,29 @@ async function decide(d) {
 }
 function quiet() { clearTimeout(poll); pause(); token++; S.run = S.id = S.pinned = null; S.busy = false; S.error = ""; S.tab = "file"; S.at = 0; }
 function reset() { quiet(); address("#case/" + S.pick); draw(); }
-async function loadQueue() { S.queue = await call("/cases?source=" + S.bank); }
+const Q = {};                                              // the case list of each bank, loaded once
+async function loadQueue(b = S.bank) { Q[b] ||= await call("/cases?source=" + b); S.queue = Q[S.bank] || []; }
+async function useBank(b) { await loadQueue(b); S.bank = b; S.queue = Q[b]; S.brain = b === "ibm" ? "rules" : S.about.recorded ? "recorded" : "rules"; }
 
 document.addEventListener("click", async e => {
   const t = e.target.closest("button,[data-acc],[data-pay],#home"); if (!t) return;
   const d = t.dataset;
   if (d.page) { if (d.page === "reports") REP = null; return show(d.page); }
-  if (t.id === "home") { e.preventDefault(); return show("cases"); }
+  if (t.id === "home") { e.preventDefault(); return show("agents"); }
+  if (t.id === "close") return $("#inspector").close();
   if (d.case) return openCase(d.case);
   if (d.seg) {
-    S[d.seg] = d.v;
-    if (d.seg !== "bank") return reset();
-    S.brain = d.v === "ibm" ? "rules" : "recorded"; quiet(); $("#rows").innerHTML = '<p class="soft">Loading…</p>';
-    try { await loadQueue(); } catch (x) { S.bank = "demo"; await loadQueue(); await show("cases"); return fail(x); }
+    if (d.seg !== "bank") { S[d.seg] = d.v; return reset(); }
+    quiet();
+    try { await useBank(d.v); } catch (x) { return fail(x); }
     return show("cases");
   }
   if (d.at !== undefined) { pause(); S.pinned = d.keep ? {type: "agent", id: d.keep} : null; return go(+d.at, true); }
-  if (d.agent) { pause(); S.pinned = {type: "agent", id: d.agent}; if (S.page === "case") return draw(); S.pick ||= S.queue[0]?.id; return show("case"); }
+  if (d.agent) { if (S.page !== "case") return show("agents"); pause(); S.pinned = {type: "agent", id: d.agent}; return draw(); }
   if (d.model) { S.model = d.model; return show("models"); }
   if (d.ev || d.pay) return evidence(d.ev || d.pay);
   if (d.acc) { pause(); S.pinned = {type: "account", id: d.acc}; return draw(); }
-  if (d.tab) { S.tab = d.tab; return draw(); }
+  if (d.tab) { S.tab = d.tab; const away = S.pinned; S.pinned = null; draw(); if (away) $("#tabs").scrollIntoView({block: "start", behavior: "smooth"}); return; }
   switch (t.id) {
     case "chal": S.challenger = !S.challenger; return reset();
     case "go": return investigate();
@@ -401,12 +397,13 @@ document.addEventListener("click", async e => {
     case "answer": try { S.answer = await call(`/runs/${S.id}/answer`); } catch (x) { return fail(x); } return draw();
     case "approve": { const a = Object.fromEntries($$("[data-hold]").map(i => [i.dataset.hold, Math.max(0, +i.value || 0)])); return decide({action: S.run.holds.some(x => Math.abs(a[x.account] - x.amount) > .005) ? "edit" : "approve", amounts: a}); }
     case "reject": return decide({action: "reject"});
+    case "askmore": { const a = $("#decide .ask"); a.hidden = !a.hidden; t.setAttribute("aria-expanded", !a.hidden); if (!a.hidden) $("#which").focus(); return; }
     case "more": return decide({action: "more", account: $("#which").value});
   }
 });
 document.addEventListener("input", e => { if (e.target.dataset.hold !== undefined) $("#approve").textContent = S.run.holds.some(x => Math.abs(+$(`[data-hold="${CSS.escape(x.account)}"]`).value - x.amount) > .005) ? "Approve edited hold" : "Approve hold"; });
 document.addEventListener("keydown", e => {
-  if (e.target.matches("input,select,textarea") || S.page !== "case" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches("input,select,textarea") || S.pinned || S.page !== "case" || e.metaKey || e.ctrlKey || e.altKey) return;
   if ((e.key === "Enter" || e.key === " ") && e.target.dataset?.acc) { e.preventDefault(); pause(); S.pinned = {type: "account", id: e.target.dataset.acc}; return draw(); }
   if (!S.run) return;
   if (e.key === "ArrowRight") { pause(); go(S.at + 1); } else if (e.key === "ArrowLeft") { pause(); go(S.at - 1); }
