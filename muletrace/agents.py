@@ -105,11 +105,11 @@ class Team:
 
     def who_thought(self, answer):
         if answer is not None:
-            return "Claude"
-        return {"offline": "rule", "recorded": "rule (no recorded answer)"}.get(self.brain.mode, "rule (Claude did not answer)")
+            return "AI"
+        return {"offline": "rule", "recorded": "rule (no recorded answer)"}.get(self.brain.mode, "rule (the AI did not answer)")
 
     def asked(self, ans):
-        """What Claude was told and what it answered, kept for the screen's inspector."""
+        """What the language model was told and what it answered, kept for the screen's inspector."""
         return {"asked": self.brain.last} if ans is not None and getattr(self.brain, "last", None) else {}
 
     def suspicious(self, c, trail):
@@ -146,7 +146,7 @@ class Team:
                 {"options": opts, "not_checked": [{"account": c["codes"][a], "stolen": self.money(tr.stolen_in(a))} for a in self.frontier(c, tr)],
                  "loss": self.money(c["complaint"]["loss"])}, NextWorker)
         if ans and ans.next in opts:
-            return {"next": ans.next, "log": self.say(c, "Supervisor", f"Sends the case to {ans.next.title()}", ans.reason, "Claude", to=ans.next, **show, **self.asked(ans))}
+            return {"next": ans.next, "log": self.say(c, "Supervisor", f"Sends the case to {ans.next.title()}", ans.reason, "AI", to=ans.next, **show, **self.asked(ans))}
         reasons = {"triage": "A new case always starts with its urgency.", "tracer": "Some of the money has not been followed yet.",
                    "scorer": "New accounts were found and need a score.", "challenger": "Suspicious accounts must be defended before any hold.",
                    "action": "The evidence is complete, so the report can be written."}
@@ -199,10 +199,10 @@ class Team:
             if ans is not None:
                 pick = [by_code[k] for k in ans.open if k in by_code]
                 if not pick:
-                    log = {**log, "log": self.say(log, "Tracer", "Stopped tracing", ans.reason, "Claude", choices=choices, picked=[], opened=list(opened), **self.asked(ans))}
+                    log = {**log, "log": self.say(log, "Tracer", "Stopped tracing", ans.reason, "AI", choices=choices, picked=[], opened=list(opened), **self.asked(ans))}
                     stopped = True
                     break
-                why, by = ans.reason, "Claude"
+                why, by = ans.reason, "AI"
             else:
                 pick = [max(front, key=tr.stolen_in)]
                 why, by = "It holds the largest unchecked amount.", "only one branch" if len(front) == 1 else self.who_thought(None)
@@ -266,12 +266,12 @@ class Team:
         for a in todo:
             code, (good, bad) = c["codes"][a], ev[a]
             seen = a in c.get("history", {}) or not can_ask
-            v, by = said.get(code), "Claude"
+            v, by = said.get(code), "AI"
             ids = {g["id"] for g in good}
             # Code checks the lawyer: no clearing without a real fact, no second request for the same history.
             if v and (v.verdict == "cleared" and not (set(v.evidence) & ids) or v.verdict == "need_history" and seen):
                 v = None
-                by = "rule (Claude's answer failed the check)"
+                by = "rule (the AI's answer failed the check)"
             if not v:
                 by = by if by.startswith("rule") else self.who_thought(None)
                 strong = [g for g in good if g["strong"]]
@@ -284,7 +284,7 @@ class Team:
                                 evidence=[i for b in bad for i in (b["id"], b.get("also")) if i])
             word = {"cleared": "has a good defence", "not_cleared": "has no good defence", "need_history": "needs more evidence"}[v.verdict]
             log = {**log, "log": self.say(log, "Challenger", f"Account {code} {word}", v.argument, by, code=code, verdict=v.verdict, cited=v.evidence,
-                                           good=good, bad=bad, **(self.asked(ans) if by == "Claude" else {}))}
+                                           good=good, bad=bad, **(self.asked(ans) if by == "AI" else {}))}
             if v.verdict == "need_history":
                 wanted.append(a)
             else:

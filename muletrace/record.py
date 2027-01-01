@@ -1,4 +1,4 @@
-"""Asks Claude every question the three demo cases can raise, once, and saves the real answers.
+"""Asks the language model every question the three demo cases can raise, once, and saves the real answers.
 
 The online demo has no AI account behind it, so it replays these answers. Code still checks each one, exactly as in a live run.
 Run again only when the questions change:  .venv/bin/python -m muletrace.record
@@ -12,25 +12,25 @@ from langgraph.types import Command
 
 from .agents import start
 from .banks import COMPLAINTS, DemoBank
-from .brain import MODEL, SAVED, Brain, key, saved
+from .brain import SAVED, Brain, key, saved
 
 LOCK, BOOK = threading.Lock(), saved()["answers"]
 USED = set()
 
 
 class Recorder(Brain):
-    def _login(self, system, text, shape):
+    def _live(self, system, text, shape):
         k = key(system, text, shape)
         USED.add(k)
         if k not in BOOK:
-            ans = super()._login(system, text, shape)
+            ans = super()._live(system, text, shape)
             with LOCK:
                 BOOK.setdefault(k, ans.model_dump())
         return shape.model_validate(BOOK[k])
 
 
 def play(case, challenger, more=None):
-    team, graph, first, cfg = start(DemoBank(), Recorder("login"), case, challenger)
+    team, graph, first, cfg = start(DemoBank(), Recorder("live"), case, challenger)
     s = graph.invoke(first, cfg)
     if more:
         account = next(a for a, k in s["codes"].items() if k == more)
@@ -46,5 +46,5 @@ if __name__ == "__main__":
         jobs = [(c["id"], False, None) for c in COMPLAINTS] + [(c["id"], True, k) for c, ks in zip(COMPLAINTS, codes) for k in ks]
         list(pool.map(lambda j: play(*j), jobs))
     answers = {k: BOOK[k] for k in sorted(USED) if k in BOOK}
-    SAVED.write_text(json.dumps({"model": MODEL, "date": date.today().isoformat(), "answers": answers}, ensure_ascii=False, indent=1))
+    SAVED.write_text(json.dumps({"date": date.today().isoformat(), "answers": answers}, ensure_ascii=False, indent=1))
     print(len(answers), "answers saved")

@@ -18,14 +18,14 @@ from pydantic import BaseModel, Field, ValidationError
 from . import ibm
 from .agents import start, urgency
 from .banks import COMPLAINTS, HOLD_SCORE, DemoBank, IbmBank
-from .brain import Brain, saved
+from .brain import CONNECTOR, Brain, saved
 from .money import follow
 
 app = FastAPI(title="MuleTrace")
 RUNS, LOCK = {}, threading.Lock()
 BANKS = {"demo": DemoBank()}
 PUBLIC = os.environ.get("MULETRACE_PUBLIC") == "1"      # the online demo: shared by all visitors, no AI account behind it
-LIVE = os.environ.get("MULETRACE_BRAIN") or ("api" if os.environ.get("ANTHROPIC_API_KEY") else "login")
+LIVE = not PUBLIC and CONNECTOR.exists()                # live answers need the private connector script
 
 
 def bank(name):
@@ -62,7 +62,7 @@ class Recipe(NewRun):
 def about():
     """What this copy of MuleTrace can offer, so the screen shows only what works."""
     s = saved()
-    return {"ibm": ibm.DB.exists(), "live": not PUBLIC, "add": not PUBLIC, "public": PUBLIC, "recorded": s["date"], "model": s["model"], "hold_score": HOLD_SCORE}
+    return {"ibm": ibm.DB.exists(), "live": LIVE, "add": not PUBLIC, "public": PUBLIC, "recorded": s["date"], "hold_score": HOLD_SCORE}
 
 
 @app.get("/results")
@@ -108,7 +108,7 @@ def work(run, feed):
 
 
 def launch(r, rid, wait):
-    brain = Brain({"recorded": "recorded", "live": LIVE, "rules": "offline"}[r.brain] if not (PUBLIC and r.brain == "live") else "offline")
+    brain = Brain({"recorded": "recorded", "live": "offline" if PUBLIC or not LIVE else "live", "rules": "offline"}[r.brain])
     try:
         team, graph, first, cfg = start(bank(r.bank), brain, r.case, r.challenger)
     except StopIteration:
@@ -141,7 +141,7 @@ def address(r):
 
 
 def same_every_time(r):
-    """Rules and saved answers give the same result each time. Live Claude does not, and added complaints live only in memory."""
+    """Rules and saved answers give the same result each time. A live model does not, and added complaints live only in memory."""
     return r.bank == "demo" and r.brain != "live" and any(c["id"] == r.case for c in COMPLAINTS)
 
 
